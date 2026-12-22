@@ -1,0 +1,141 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Bybit trace - all AWS resources except the data bucket and the SSM parameters
+
+Parameters:
+  DataBucket: {Type: String}
+  WebBucket: {Type: String}
+  MyIp: {Type: String, Description: Only this address can reach the EC2 instance (x.x.x.x/32)}
+  AmiId: {Type: "AWS::EC2::Image::Id"}
+  PandasLayerArn:
+    Type: String
+    Default: arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python312:33
+  DailySchedule: {Type: String, Default: "no", AllowedValues: ["yes", "no"]}
+
+Conditions:
+  WithSchedule: !Equals [!Ref DailySchedule, "yes"]
+
+Resources:
+  Crawler:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: bybit-trace-crawler
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Code: ../crawler
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 900
+      MemorySize: 512
+      Environment: {Variables: {BUCKET: !Ref DataBucket}}
+
+  PublicFetch:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: bybit-trace-public-fetch
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Code: ../public_fetch
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 900
+      MemorySize: 256
+      Environment: {Variables: {BUCKET: !Ref DataBucket}}
+
+  Cleaner:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: bybit-trace-cleaner
+      Runtime: python3.12
+      Handler: lambda_function.lambda_handler
+      Code: ../cleaner
+      Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      Timeout: 900
+      MemorySize: 3008
+      Layers: [!Ref PandasLayerArn]
+      Environment: {Variables: {BUCKET: !Ref DataBucket}}
+
+  Pipeline:
+    Type: AWS::StepFunctions::StateMachine
+    Properties:
+      StateMachineName: bybit-trace-pipeline
+      StateMachineType: STANDARD
+      RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+      DefinitionS3Location: pipeline.asl.json
+      DefinitionSubstitutions:
+        DataBucket: !Ref DataBucket
+        CrawlerArn: !GetAtt Crawler.Arn
+        PublicFetchArn: !GetAtt PublicFetch.Arn
+        CleanerArn: !GetAtt Cleaner.Arn
+        InstanceId: !Ref GraphHost
+
+  # Created only with DailySchedule=yes, so a refused role cannot block the rest of the stack.
+  DailyRun:
+    Type: AWS::Scheduler::Schedule
+    Condition: WithSchedule
+    Properties:
+      Name: bybit-trace-daily
+      ScheduleExpression: cron(0 9 * * ? *)
+      ScheduleExpressionTimezone: Europe/Brussels
+      FlexibleTimeWindow: {Mode: "OFF"}
+      Target:
+        Arn: !Ref Pipeline
+        RoleArn: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
+
+  GraphSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupName: bybit-trace-sg
+      GroupDescription: SSH, Neo4j and API from one IP address only
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 22, ToPort: 22, CidrIp: !Ref MyIp}
+        - {IpProtocol: tcp, FromPort: 7474, ToPort: 7474, CidrIp: !Ref MyIp}
+        - {IpProtocol: tcp, FromPort: 7687, ToPort: 7687, CidrIp: !Ref MyIp}
+        - {IpProtocol: tcp, FromPort: 8000, ToPort: 8000, CidrIp: !Ref MyIp}
+
+  GraphHost:
+    Type: AWS::EC2::Instance
+    Properties:
+      ImageId: !Ref AmiId
+      InstanceType: t3.medium
+      IamInstanceProfile: LabInstanceProfile
+      SecurityGroupIds: [!GetAtt GraphSecurityGroup.GroupId]
+      MetadataOptions: {HttpTokens: required, HttpPutResponseHopLimit: 2}
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {VolumeSize: 20, VolumeType: gp3, Encrypted: true}
+      Tags: [{Key: Name, Value: bybit-trace-graph}]
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          mkdir -p /opt/bybit-trace && cd /opt/bybit-trace
+          aws s3 cp s3://${DataBucket}/deploy/app.tar.gz . && tar xzf app.tar.gz && bash infra/host.sh
+
+  GraphAddress:
+    Type: AWS::EC2::EIP
+    Properties:
+      InstanceId: !Ref GraphHost
+
+  Website:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref WebBucket
+      WebsiteConfiguration: {IndexDocument: index.html}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: false
+        RestrictPublicBuckets: false
+
+  WebsitePolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Website
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - {Effect: Allow, Principal: "*", Action: "s3:GetObject", Resource: !Sub "${Website.Arn}/*"}
+
+Outputs:
+  InstanceId: {Value: !Ref GraphHost}
+  ApiUrl: {Value: !Sub "http://${GraphAddress}:8000"}
+  Neo4jBrowser: {Value: !Sub "http://${GraphAddress}:7474"}
+  WebsiteUrl: {Value: !GetAtt Website.WebsiteURL}
+  PipelineArn: {Value: !Ref Pipeline}

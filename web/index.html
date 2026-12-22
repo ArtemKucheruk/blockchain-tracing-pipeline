@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Follow the stolen money</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Follow the stolen money</h1>
+  <p>In February 2025 about $1.5 billion was stolen from the exchange Bybit. These charts follow it from the 51
+     Ethereum wallets published by the FBI. Traced flow is not proof of who owns a wallet.</p>
+  <dl id="summary"></dl>
+</header>
+<p id="error" role="alert" hidden></p>
+<main>
+  <section class="wide">
+    <h2>Where the money went</h2>
+    <p>US dollars sent from the FBI wallets, hop by hop, to the end points.</p>
+    <div class="chart tall" id="sankey"></div>
+  </section>
+  <section class="wide">
+    <h2>Money-flow network</h2>
+    <p>Largest payments around one wallet. Click a wallet to continue from there.</p>
+    <form id="graph-form">
+      <label>Wallet <input name="address" placeholder="0x… (empty: largest FBI wallet)" pattern="0x[0-9a-fA-F]{40}" size="46"></label>
+      <label>Hops <select name="depth"><option>1<option selected>2<option>3<option>4</select></label>
+      <button>Show</button>
+    </form>
+    <div class="chart tall" id="graph"></div>
+  </section>
+  <section>
+    <h2>How fast it left</h2>
+    <p>Cumulative US dollars sent out of the FBI wallets.</p>
+    <div class="chart" id="outflow"></div>
+  </section>
+  <section>
+    <h2>Share per end point</h2>
+    <p>US dollars received by services and contracts.</p>
+    <div class="chart" id="share"></div>
+  </section>
+  <section class="wide">
+    <h2>End points per day</h2>
+    <p>US dollars received per day.</p>
+    <div class="chart" id="daily"></div>
+  </section>
+  <section>
+    <h2>When they worked</h2>
+    <p>Number of transfers per weekday and hour (UTC).</p>
+    <div class="chart" id="activity"></div>
+  </section>
+  <section>
+    <h2>What cleaning removed</h2>
+    <p>Rows removed from the raw data, per rule.</p>
+    <div class="chart" id="quality"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+  integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

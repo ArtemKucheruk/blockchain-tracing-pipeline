@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.env
+.DS_Store
+
+# Course material and report drafts stay local
+/docs/
+/project-asignment.md
+/project-assignment.md
+/Data Engineering Project*

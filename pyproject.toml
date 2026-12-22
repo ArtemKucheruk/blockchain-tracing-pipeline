@@ -1,0 +1,12 @@
+[project]
+name = "bybit-trace"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["boto3", "fastapi", "neo4j>=5,<6", "pandas>=2,<3", "pyarrow", "uvicorn"]
+
+[dependency-groups]
+dev = ["httpx", "moto[s3,ssm]", "pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

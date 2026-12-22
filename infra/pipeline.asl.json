@@ -1,0 +1,462 @@
+{
+  "Comment": "Crawl, clean, load and export",
+  "StartAt": "Ingest",
+  "TimeoutSeconds": 36000,
+  "States": {
+    "Ingest": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "FetchPrices",
+          "States": {
+            "FetchPrices": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${PublicFetchArn}",
+                "Payload": {
+                  "mode": "prices"
+                }
+              },
+              "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "InitFrontier",
+          "States": {
+            "InitFrontier": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CrawlerArn}",
+                "Payload": {
+                  "mode": "frontier",
+                  "hop": 0
+                }
+              },
+              "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Next": "MoreHops?"
+            },
+            "MoreHops?": {
+              "Type": "Choice",
+              "Choices": [
+                {
+                  "Variable": "$.count",
+                  "NumericGreaterThan": 0,
+                  "Next": "CrawlHop"
+                }
+              ],
+              "Default": "CrawlDone"
+            },
+            "CrawlHop": {
+              "Type": "Map",
+              "MaxConcurrency": 2,
+              "ToleratedFailurePercentage": 5,
+              "ItemReader": {
+                "Resource": "arn:aws:states:::s3:getObject",
+                "ReaderConfig": {
+                  "InputType": "JSON"
+                },
+                "Parameters": {
+                  "Bucket": "${DataBucket}",
+                  "Key.$": "$.key"
+                }
+              },
+              "ItemProcessor": {
+                "ProcessorConfig": {
+                  "Mode": "DISTRIBUTED",
+                  "ExecutionType": "STANDARD"
+                },
+                "StartAt": "CrawlAddress",
+                "States": {
+                  "CrawlAddress": {
+                    "Type": "Task",
+                    "Resource": "arn:aws:states:::lambda:invoke",
+                    "Parameters": {
+                      "FunctionName": "${CrawlerArn}",
+                      "Payload.$": "$"
+                    },
+                    "OutputPath": "$.Payload",
+                    "Retry": [
+                      {
+                        "ErrorEquals": [
+                          "RateLimited"
+                        ],
+                        "IntervalSeconds": 5,
+                        "MaxAttempts": 5,
+                        "BackoffRate": 2
+                      },
+                      {
+                        "ErrorEquals": [
+                          "States.ALL"
+                        ],
+                        "IntervalSeconds": 5,
+                        "MaxAttempts": 3,
+                        "BackoffRate": 2
+                      }
+                    ],
+                    "End": true
+                  }
+                }
+              },
+              "ResultWriter": {
+                "Resource": "arn:aws:states:::s3:putObject",
+                "Parameters": {
+                  "Bucket": "${DataBucket}",
+                  "Prefix": "pipeline/results"
+                }
+              },
+              "ResultPath": null,
+              "Next": "NextFrontier"
+            },
+            "NextFrontier": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CrawlerArn}",
+                "Payload": {
+                  "mode": "frontier",
+                  "hop.$": "States.MathAdd($.hop, 1)"
+                }
+              },
+              "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": [
+                    "States.ALL"
+                  ],
+                  "IntervalSeconds": 5,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "Next": "MoreHops?"
+            },
+            "CrawlDone": {
+              "Type": "Succeed"
+            }
+          }
+        }
+      ],
+      "ResultPath": null,
+      "Next": "Clean"
+    },
+    "Clean": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${CleanerArn}",
+        "Payload": {}
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "FetchBitcoin"
+    },
+    "FetchBitcoin": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${PublicFetchArn}",
+        "Payload": {
+          "mode": "btc"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 5,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "StartGraphHost"
+    },
+    "StartGraphHost": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ec2:startInstances",
+      "Parameters": {
+        "InstanceIds": [
+          "${InstanceId}"
+        ]
+      },
+      "ResultPath": null,
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "WaitForHost"
+    },
+    "WaitForHost": {
+      "Type": "Wait",
+      "Seconds": 60,
+      "Next": "CheckHost"
+    },
+    "CheckHost": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ssm:describeInstanceInformation",
+      "Parameters": {
+        "Filters": [
+          {
+            "Key": "InstanceIds",
+            "Values": [
+              "${InstanceId}"
+            ]
+          }
+        ]
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "HostReady?"
+    },
+    "HostReady?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            {
+              "Variable": "$.InstanceInformationList[0]",
+              "IsPresent": true
+            },
+            {
+              "Variable": "$.InstanceInformationList[0].PingStatus",
+              "StringEquals": "Online"
+            }
+          ],
+          "Next": "LoadGraph"
+        }
+      ],
+      "Default": "WaitForHost"
+    },
+    "LoadGraph": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ssm:sendCommand",
+      "Parameters": {
+        "DocumentName": "AWS-RunShellScript",
+        "InstanceIds": [
+          "${InstanceId}"
+        ],
+        "Parameters": {
+          "commands": [
+            "set -e",
+            "timeout 600 bash -c 'until docker exec bybit-api true; do sleep 5; done' 2>/dev/null",
+            "docker exec bybit-api python -m graph.loader"
+          ]
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "WaitLoadGraph"
+    },
+    "WaitLoadGraph": {
+      "Type": "Wait",
+      "Seconds": 15,
+      "Next": "CheckLoadGraph"
+    },
+    "CheckLoadGraph": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ssm:getCommandInvocation",
+      "Parameters": {
+        "InstanceId": "${InstanceId}",
+        "CommandId.$": "$.Command.CommandId"
+      },
+      "ResultSelector": {
+        "Status.$": "$.Status",
+        "Error.$": "$.StandardErrorContent"
+      },
+      "ResultPath": "$.Check",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "LoadGraphDone?"
+    },
+    "LoadGraphDone?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.Check.Status",
+          "StringEquals": "Success",
+          "Next": "ExportGraph"
+        },
+        {
+          "Or": [
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "Pending"
+            },
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "InProgress"
+            },
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "Delayed"
+            }
+          ],
+          "Next": "WaitLoadGraph"
+        }
+      ],
+      "Default": "LoadGraphFailed"
+    },
+    "LoadGraphFailed": {
+      "Type": "Fail",
+      "Error": "LoadGraphFailed",
+      "CausePath": "$.Check.Error"
+    },
+    "ExportGraph": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ssm:sendCommand",
+      "Parameters": {
+        "DocumentName": "AWS-RunShellScript",
+        "InstanceIds": [
+          "${InstanceId}"
+        ],
+        "Parameters": {
+          "commands": [
+            "set -e",
+            "docker exec bybit-api python -m graph.export",
+            "docker restart bybit-api"
+          ]
+        }
+      },
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "WaitExportGraph"
+    },
+    "WaitExportGraph": {
+      "Type": "Wait",
+      "Seconds": 15,
+      "Next": "CheckExportGraph"
+    },
+    "CheckExportGraph": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::aws-sdk:ssm:getCommandInvocation",
+      "Parameters": {
+        "InstanceId": "${InstanceId}",
+        "CommandId.$": "$.Command.CommandId"
+      },
+      "ResultSelector": {
+        "Status.$": "$.Status",
+        "Error.$": "$.StandardErrorContent"
+      },
+      "ResultPath": "$.Check",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "IntervalSeconds": 10,
+          "MaxAttempts": 5,
+          "BackoffRate": 2
+        }
+      ],
+      "Next": "ExportGraphDone?"
+    },
+    "ExportGraphDone?": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.Check.Status",
+          "StringEquals": "Success",
+          "Next": "Done"
+        },
+        {
+          "Or": [
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "Pending"
+            },
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "InProgress"
+            },
+            {
+              "Variable": "$.Check.Status",
+              "StringEquals": "Delayed"
+            }
+          ],
+          "Next": "WaitExportGraph"
+        }
+      ],
+      "Default": "ExportGraphFailed"
+    },
+    "ExportGraphFailed": {
+      "Type": "Fail",
+      "Error": "ExportGraphFailed",
+      "CausePath": "$.Check.Error"
+    },
+    "Done": {
+      "Type": "Succeed"
+    }
+  }
+}
