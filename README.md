@@ -63,3 +63,10 @@ docker run -d --rm --name neo4j-test -p 127.0.0.1:17687:7687 -e NEO4J_AUTH=neo4j
   -e NEO4J_PLUGINS='["graph-data-science"]' neo4j:5-community
 TEST_NEO4J_URI=bolt://localhost:17687 uv run pytest tests/test_graph_api.py
 ```
+
+## Data sources in this repository
+
+| File | Source |
+|---|---|
+| `data/fbi_psa_250226_eth_addresses.txt` | [FBI announcement I-022625-PSA](https://www.ic3.gov/PSA/2025/PSA250226) |
+| `data/known_services.csv` | Exchange wallets. The `source` column gives the origin of each row: Etherscan address pages, or the Etherscan labels collected in [eth-labels](https://github.com/dawsbot/eth-labels) (September 2026) and [etherscan-labels](https://github.com/brianleect/etherscan-labels) (October 2023) |
