@@ -327,19 +327,7 @@ function load(id, paths, show) {
   });
 }
 
-function startMap() {
-  const map = document.getElementById("map");
-  const button = document.getElementById("pause");
-  if (lessMotion) return map.pauseAnimations?.();
-  button.addEventListener("click", () => {
-    const paused = map.animationsPaused();
-    paused ? map.unpauseAnimations() : map.pauseAnimations();
-    button.textContent = paused ? "Pause animation" : "Play animation";
-  });
-}
-
 async function start() {
-  if (document.getElementById("map")) startMap();
   // Drawings animate when their file loads; load them again under another name once they are visible.
   if (!lessMotion) document.querySelectorAll("main img").forEach(img => inView(img).then(() => { img.src = `${img.getAttribute("src")}?play`; }));
   load("summary", ["/api/summary"], drawSummary);
