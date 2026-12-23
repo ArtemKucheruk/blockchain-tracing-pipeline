@@ -1,45 +1,58 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Follow the stolen money</title>
 <meta name="description" content="Follow the money stolen from Bybit in February 2025, wallet by wallet.">
 <link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+  integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-current="page">Follow the stolen money</a>
-    <nav aria-label="Main">
-      <a href="flow.html">Money flow</a>
-      <a href="trace.html">Trace a wallet</a>
-      <a href="timeline.html">Timeline</a>
-      <a href="bitcoin.html">Bitcoin</a>
-      <a href="patterns.html">Patterns</a>
-      <a href="data.html">About the data</a>
-    </nav>
-  </div>
-</header>
-<div class="hero">
-  <div class="wrap">
-    <h1>Follow the stolen money</h1>
-    <p>In February 2025, attackers took about $1.5 billion from the crypto exchange Bybit. Every payment they made since is
-       public. This site follows them, wallet by wallet.</p>
-    <div class="actions">
-      <a class="button" href="flow.html">See where the money went</a>
-      <a href="trace.html">Trace a wallet</a>
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Main">
+  <div class="container">
+    <a class="navbar-brand" href="index.html" aria-current="page">
+      <img src="img/trace.svg" alt="" width="43" height="24">Follow the stolen money</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="flow.html">Money flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="trace.html">Trace a wallet</a></li>
+        <li class="nav-item"><a class="nav-link" href="timeline.html">Timeline</a></li>
+        <li class="nav-item"><a class="nav-link" href="bitcoin.html">Bitcoin</a></li>
+        <li class="nav-item"><a class="nav-link" href="patterns.html">Patterns</a></li>
+        <li class="nav-item"><a class="nav-link" href="data.html">About the data</a></li>
+      </ul>
     </div>
-    <div class="map" tabindex="0" role="group" aria-label="Route map">
-      <svg viewBox="0 0 1160 330" role="img" aria-labelledby="map-title">
+  </div>
+</nav>
+<main class="container pb-5">
+  <div class="hero-text pt-5 pb-4">
+    <h1>Follow the stolen money</h1>
+    <p class="lead mt-3">In February 2025, attackers took about $1.5 billion from the crypto exchange Bybit. Every payment they made since
+       is public. This site follows them, wallet by wallet.</p>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-primary btn-lg" href="flow.html">See where the money went</a>
+      <a class="btn btn-outline-primary btn-lg" href="trace.html">Trace a wallet</a>
+    </div>
+  </div>
+  <div class="map">
+    <div class="map-scroll" tabindex="0" role="group" aria-label="Route map">
+      <svg viewBox="0 0 1160 330" role="img" aria-labelledby="map-title" id="map">
         <title id="map-title">Route of the money: from the Bybit cold wallet to one attacker wallet, to the 51 wallets listed by the FBI, on through more wallets, and then to THORChain and Bitcoin, to eXch, or to other exchanges and contracts.</title>
         <path pathLength="1" style="--n:0" d="M40 165H230"/><path pathLength="1" style="--n:1" d="M230 165H420"/><path pathLength="1" style="--n:1" d="M230 165L290 85H420"/><path pathLength="1" style="--n:1" d="M230 165L290 245H420"/>
         <path pathLength="1" style="--n:2" d="M420 85H560L620 165"/><path pathLength="1" style="--n:2" d="M420 165H620"/><path pathLength="1" style="--n:2" d="M420 245H560L620 165"/>
         <path pathLength="1" style="--n:3" class="exit" d="M620 165L690 65H800"/><path pathLength="1" style="--n:3" class="exit" d="M620 165H800"/><path pathLength="1" style="--n:3" class="exit" d="M620 165L690 265H800"/><path pathLength="1" style="--n:4" class="exit" d="M800 65H1010"/>
-        <circle cx="40" cy="165" r="15"/><circle cx="230" cy="165" r="12"/>
-        <circle cx="420" cy="85" r="12"/><circle cx="420" cy="165" r="12"/><circle cx="420" cy="245" r="12"/><circle cx="620" cy="165" r="12"/>
-        <circle class="exit" cx="800" cy="65" r="15"/><circle class="exit" cx="800" cy="165" r="15"/><circle class="exit" cx="800" cy="265" r="15"/><circle class="exit" cx="1010" cy="65" r="15"/>
+        <circle class="coin" r="7" cx="0" cy="0" opacity="0"><animateMotion dur="7s" begin="2.0s" repeatCount="indefinite" path="M40 165H230L290 85H560L620 165L690 65H1010"/><set attributeName="opacity" to="1" begin="2.0s"/></circle>
+        <circle class="coin" r="7" cx="0" cy="0" opacity="0"><animateMotion dur="6s" begin="3.5s" repeatCount="indefinite" path="M40 165H800"/><set attributeName="opacity" to="1" begin="3.5s"/></circle>
+        <circle class="coin" r="7" cx="0" cy="0" opacity="0"><animateMotion dur="6s" begin="5.0s" repeatCount="indefinite" path="M40 165H230L290 245H560L620 165L690 265H800"/><set attributeName="opacity" to="1" begin="5.0s"/></circle>
+        <circle class="coin" r="7" cx="0" cy="0" opacity="0"><animateMotion dur="7s" begin="6.5s" repeatCount="indefinite" path="M40 165H620L690 65H1010"/><set attributeName="opacity" to="1" begin="6.5s"/></circle>
+        <circle class="stop" cx="40" cy="165" r="15"/><circle class="stop" cx="230" cy="165" r="12"/><circle class="stop" cx="420" cy="85" r="12"/><circle class="stop" cx="420" cy="165" r="12"/><circle class="stop" cx="420" cy="245" r="12"/><circle class="stop" cx="620" cy="165" r="12"/>
+        <circle class="stop exit" cx="800" cy="65" r="15"/><circle class="stop exit" cx="800" cy="165" r="15"/><circle class="stop exit" cx="800" cy="265" r="15"/><circle class="stop exit" cx="1010" cy="65" r="15"/>
         <text x="20" y="206">Bybit</text><text class="sub" x="20" y="226">cold wallet</text>
         <text x="86" y="120">One wallet</text><text class="sub" x="86" y="140">of the attackers</text>
         <text x="350" y="282">51 wallets</text><text class="sub" x="350" y="302">published by the FBI</text>
@@ -50,95 +63,111 @@
         <text x="986" y="106">Bitcoin</text><text class="sub" x="986" y="126">and on from there</text>
       </svg>
     </div>
+    <div class="text-end"><button class="btn btn-sm btn-link" id="pause" type="button">Pause animation</button></div>
   </div>
-</div>
-<main class="wrap">
-  <p id="error" role="alert" hidden></p>
-  <section class="block">
+  <div id="error" class="alert alert-danger mt-4" role="alert" hidden></div>
+  <section class="mt-5">
     <h2>What this site found</h2>
-    <p class="muted">Payments from 21 February to 30 April 2025, valued at the price of the hour they were made.</p>
-    <dl class="numbers" id="summary"></dl>
+    <p class="text-secondary">Payments from 21 February to 30 April 2025, valued at the price of the hour they were made.</p>
+    <dl class="numbers mt-4 loading" id="summary"></dl>
   </section>
 
-  <section class="block columns">
-    <div>
-      <h2>What happened</h2>
-      <p style="margin-top:12px">Bybit kept part of its customers' ether in a cold wallet, a wallet meant to stay offline. The attackers emptied it in
-         two transactions. The FBI blamed a North Korean group it calls TraderTraitor.</p>
-      <p>Stolen ether is hard to spend, because everyone can see where it goes. So the thieves split it over many wallets
-         and swapped it for bitcoin. The splitting makes the trail long, but does not erase it: each step stays on the
-         blockchain forever.</p>
+  <section class="mt-5 pt-4">
+    <h2 class="mb-4">What you can explore</h2>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <article class="card feature h-100 reveal">
+          <div class="art"><img src="img/flow.svg" alt="" width="267" height="150"></div>
+          <div class="card-body">
+            <h3><a class="stretched-link" href="flow.html">Money flow</a></h3>
+            <p class="text-secondary mb-0">How the money moved from the FBI wallets to exchanges, contracts and THORChain, and how much each of them received.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-lg-5">
+        <article class="card feature h-100 reveal">
+          <div class="art"><img src="img/trace.svg" alt="" width="267" height="150"></div>
+          <div class="card-body">
+            <h3><a class="stretched-link" href="trace.html">Trace a wallet</a></h3>
+            <p class="text-secondary mb-0">The shortest route from an FBI wallet to any address, with amounts, dates and a network you can click through.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card feature h-100 reveal">
+          <div class="art"><img src="img/timeline.svg" alt="" width="267" height="150"></div>
+          <div class="card-body">
+            <h3><a class="stretched-link" href="timeline.html">Timeline</a></h3>
+            <p class="text-secondary mb-0">How fast the money left, and which way it went on which day.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card feature h-100 reveal">
+          <div class="art"><img src="img/bitcoin.svg" alt="" width="267" height="150"></div>
+          <div class="card-body">
+            <h3><a class="stretched-link" href="bitcoin.html">Bitcoin</a></h3>
+            <p class="text-secondary mb-0">Who received the swapped money, and where it went next.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="card feature h-100 reveal">
+          <div class="art"><img src="img/collecting.svg" alt="" width="267" height="150"></div>
+          <div class="card-body">
+            <h3><a class="stretched-link" href="patterns.html">Patterns</a></h3>
+            <p class="text-secondary mb-0">Wallets that collect from many, or pass everything on within a day.</p>
+          </div>
+        </article>
+      </div>
+      <div class="col-12">
+        <article class="card feature flat reveal">
+          <div class="row g-0 align-items-stretch">
+            <div class="col-md-4"><div class="art"><img src="img/cleaning.svg" alt="" width="267" height="150"></div></div>
+            <div class="col-md-8 d-flex align-items-center"><div class="card-body">
+              <h3><a class="stretched-link" href="data.html">About the data</a></h3>
+              <p class="text-secondary mb-0">Where the data comes from, what was removed and why, and what this site cannot tell you.</p>
+            </div></div>
+          </div>
+        </article>
+      </div>
     </div>
-    <ol class="events">
-      <li><time datetime="2025-02-21">21 Feb 2025</time><span>About $1.46 billion in ether and related tokens moves to a single wallet of the attackers. <a href="https://www.elliptic.co/blog/bybit-exploit-six-months-on">Elliptic</a></span></li>
-      <li><time datetime="2025-02-26">26 Feb 2025</time><span>The FBI names North Korea and publishes 51 wallets. This site starts from those. <a href="https://www.ic3.gov/PSA/2025/PSA250226">FBI</a></span></li>
-      <li><time datetime="2025-05-01">1 May 2025</time><span>The date eXch, an exchange used by the thieves, set for closing down. <a href="https://www.elliptic.co/blog/the-rise-and-fall-of-exch-the-dark-service-used-by-north-korea-to-launder-200-million-stolen-from-bybit">Elliptic</a></span></li>
+  </section>
+
+  <section class="mt-5 pt-4">
+    <h2 class="mb-4">How to use this site</h2>
+    <ol class="steps row gy-4">
+      <li class="col-md-4 reveal"><h3>Get the overview</h3><p class="text-secondary mb-0">Open <a href="flow.html">Money flow</a> to see how much money went which way.</p></li>
+      <li class="col-md-4 reveal"><h3>Follow one wallet</h3><p class="text-secondary mb-0">Paste an address in <a href="trace.html">Trace a wallet</a>, or leave the field empty for an example.</p></li>
+      <li class="col-md-4 reveal"><h3>Check it yourself</h3><p class="text-secondary mb-0">Every address links to a public block explorer that shows the original payments.</p></li>
     </ol>
   </section>
 
-  <section class="block">
-    <h2>How to use this site</h2>
-    <ol class="steps">
-      <li><h3>Get the overview</h3><p>Open <a href="flow.html">Money flow</a> to see how much money went which way.</p></li>
-      <li><h3>Follow one wallet</h3><p>Paste an address in <a href="trace.html">Trace a wallet</a>, or leave the field empty for an example.</p></li>
-      <li><h3>Check it yourself</h3><p>Every address links to a public block explorer that shows the original payments.</p></li>
-    </ol>
-  </section>
-
-  <section class="block">
-    <h2>What you can explore</h2>
-    <ul class="stops">
-    <li>
-      <img src="img/flow.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="flow.html">Money flow</a></h3>
-        <p>How the money moved from the FBI wallets to exchanges, contracts and THORChain, and how much each of them received.</p>
-      </div>
-    </li>
-    <li>
-      <img src="img/trace.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="trace.html">Trace a wallet</a></h3>
-        <p>The shortest route from an FBI wallet to any address, with amounts and dates, and a network you can click through.</p>
-      </div>
-    </li>
-    <li>
-      <img src="img/timeline.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="timeline.html">Timeline</a></h3>
-        <p>How fast the money left, which end points were used on which day, and at what hours the thieves were active.</p>
-      </div>
-    </li>
-    <li>
-      <img src="img/bitcoin.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="bitcoin.html">Bitcoin</a></h3>
-        <p>The Bitcoin addresses that received the swapped money, and where they sent it next.</p>
-      </div>
-    </li>
-    <li>
-      <img src="img/collecting.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="patterns.html">Patterns</a></h3>
-        <p>Wallets that behave like money launderers: collecting from many, or passing everything on within a day.</p>
-      </div>
-    </li>
-    <li>
-      <img src="img/cleaning.svg" alt="" width="240" height="135">
-      <div>
-        <h3><a href="data.html">About the data</a></h3>
-        <p>Where the data comes from, what was removed and why, and what this site cannot tell you.</p>
-      </div>
-    </li>
-    </ul>
+  <section class="mt-5 pt-4 row gy-4 gx-lg-5">
+    <div class="col-lg-6">
+      <h2 class="mb-3">What happened</h2>
+      <p>Bybit kept part of its customers' ether in a cold wallet, a wallet meant to stay offline. The attackers emptied it in two
+         transactions. The FBI blamed a North Korean group it calls TraderTraitor.</p>
+      <p class="mb-0">Stolen ether is hard to spend, because everyone can see where it goes. So the thieves split it over many wallets and
+         swapped it for bitcoin. The splitting makes the trail long, but does not erase it: each step stays on the blockchain forever.</p>
+    </div>
+    <div class="col-lg-6">
+      <ol class="events">
+        <li class="reveal"><time datetime="2025-02-21">21 February 2025</time>About $1.46 billion in ether and related tokens moves to a single wallet of the attackers. <a href="https://www.elliptic.co/blog/bybit-exploit-six-months-on">Elliptic</a></li>
+        <li class="reveal"><time datetime="2025-02-26">26 February 2025</time>The FBI names North Korea and publishes 51 wallets. This site starts from those. <a href="https://www.ic3.gov/PSA/2025/PSA250226">FBI</a></li>
+        <li class="reveal"><time datetime="2025-05-01">1 May 2025</time>The date eXch, an exchange used by the thieves, set for closing down. <a href="https://www.elliptic.co/blog/the-rise-and-fall-of-exch-the-dark-service-used-by-north-korea-to-launder-200-million-stolen-from-bybit">Elliptic</a></li>
+      </ol>
+    </div>
   </section>
 </main>
-<footer class="bottom">
-  <div class="wrap">
-    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+<footer class="border-top py-4">
+  <div class="container text-secondary small">
+    <p class="mb-0">Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
        being on the trail does not prove that its owner did anything wrong.</p>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>

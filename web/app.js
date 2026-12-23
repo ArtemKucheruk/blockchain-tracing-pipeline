@@ -1,9 +1,8 @@
-const dark = matchMedia("(prefers-color-scheme: dark)");
-const colors = () => dark.matches
-  ? { series: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
-      surface: "#16202e", ink: "#e9eff7", muted: "#a3b1c4", line: "#2b394c", ramp: ["#0e3d7e", "#cce3fd"] }
-  : { series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-      surface: "#ffffff", ink: "#14243b", muted: "#4c5d75", line: "#d3dde8", ramp: ["#cce3fd", "#0e3d7e"] };
+const COLORS = {
+  series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+  surface: "#ffffff", ink: "#0f2138", muted: "#52627a", line: "#dfe6ee", ramp: ["#cce3fd", "#0e3d7e"],
+};
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const usd = v => "$" + Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v);
 const count = v => Intl.NumberFormat("en").format(v);
@@ -37,53 +36,69 @@ function linkOrText(value) {
 
 /* Cells are text, numbers or ready-made elements such as a button. */
 function makeTable(headers, rows) {
-  const table = document.createElement("table");
-  [headers, ...rows].forEach((cells, i) => {
-    const row = table.insertRow();
-    cells.forEach(c => row.appendChild(document.createElement(i ? "td" : "th")).append(c instanceof Node ? c : linkOrText(c)));
-  });
+  const table = Object.assign(document.createElement("table"), { className: "table table-hover align-middle" });
+  const addRow = (section, tag, cells) => {
+    const row = section.insertRow();
+    cells.forEach(c => row.appendChild(document.createElement(tag)).append(c instanceof Node ? c : linkOrText(c)));
+  };
+  addRow(table.createTHead(), "th", headers);
+  const body = table.createTBody();
+  rows.forEach(cells => addRow(body, "td", cells));
   return table;
 }
-const note = text => Object.assign(document.createElement("p"), { className: "empty", textContent: text });
+const note = text => Object.assign(document.createElement("p"), { className: "text-secondary", textContent: text });
 
 /* Draw a chart and the same data as a table below it. */
 const charts = {};
 function draw(id, build, headers, rows) {
   const element = document.getElementById(id);
-  const chart = charts[id]?.chart ?? echarts.init(element);
-  charts[id] = { chart, build };
-  render(id);
+  element.classList.remove("loading");
+  const c = COLORS;
+  const chart = charts[id] ??= echarts.init(element);
+  chart.setOption({
+    textStyle: { color: c.muted, fontFamily: "IBM Plex Sans, system-ui, sans-serif" },
+    animation: !lessMotion, animationDuration: 1400, animationEasing: "cubicOut",
+    tooltip: { backgroundColor: c.surface, borderColor: c.line, textStyle: { color: c.ink } },
+    ...build(c),
+  }, true);
 
   element.parentNode.querySelector("details")?.remove();
   const details = document.createElement("details");
   details.append(Object.assign(document.createElement("summary"), { textContent: "Show as table" }));
-  const box = details.appendChild(Object.assign(document.createElement("div"), { className: "table" }));
+  const box = details.appendChild(Object.assign(document.createElement("div"), { className: "scroll mt-2" }));
   box.append(makeTable(headers, rows));
   element.after(details);
   return chart;
 }
-function render(id) {
-  const c = colors();
-  charts[id].chart.setOption({
-    textStyle: { color: c.muted, fontFamily: "Overpass, system-ui, sans-serif" }, animationDuration: 300,
-    tooltip: { backgroundColor: c.surface, borderColor: c.line, textStyle: { color: c.ink } },
-    ...charts[id].build(c),
-  }, true);
-}
-dark.addEventListener("change", () => Object.keys(charts).forEach(render));
-addEventListener("resize", () => Object.values(charts).forEach(({ chart }) => chart.resize()));
+addEventListener("resize", () => Object.values(charts).forEach(chart => chart.resize()));
 
 const grid = { left: 8, right: 16, top: 32, bottom: 8, containLabel: true };
 const valueAxis = (c, format) => ({ type: "value", axisLabel: { formatter: format, color: c.muted }, splitLine: { lineStyle: { color: c.line } } });
 const categoryAxis = (c, data) => ({ type: "category", data, axisTick: { show: false }, axisLabel: { color: c.muted }, axisLine: { lineStyle: { color: c.line } } });
 
+/* Count up to the final value; the final text is always the exact one. */
+function countUp(element, value, format) {
+  element.textContent = format(value);
+  if (lessMotion) return;
+  const begin = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - begin) / 1400);
+    element.textContent = format(t < 1 ? Math.round(value * (1 - (1 - t) ** 3)) : value);
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function drawSummary(s) {
-  const items = [["Left the FBI wallets", usd(s.seed_outflow_usd)], ["Reached an end point", usd(s.exit_usd)],
-    ["Wallets followed", count(s.wallets_followed)], ["Hops", s.max_hop], ["Bitcoin addresses found", count(s.btc_addresses)]];
-  document.getElementById("summary").replaceChildren(...items.map(([label, value]) => {
+  const items = [["Left the FBI wallets", s.seed_outflow_usd, usd], ["Reached an end point", s.exit_usd, usd],
+    ["Wallets followed", s.wallets_followed, count], ["Hops", s.max_hop, count], ["Bitcoin addresses found", s.btc_addresses, count]];
+  const list = document.getElementById("summary");
+  list.classList.remove("loading");
+  list.replaceChildren(...items.map(([label, value, format]) => {
     const item = document.createElement("div");
-    item.append(Object.assign(document.createElement("dt"), { textContent: label }),
-                Object.assign(document.createElement("dd"), { textContent: value }));
+    const number = document.createElement("dd");
+    item.append(Object.assign(document.createElement("dt"), { textContent: label }), number);
+    countUp(number, value, format);
     return item;
   }));
 }
@@ -182,11 +197,13 @@ function drawGraph(data) {
 
 function drawTrail(data) {
   const box = document.getElementById("trail");
+  box.classList.remove("loading");
   if (!data) return box.replaceChildren(note("No route from an FBI wallet to this address in the data. Check the address, or try one from the Patterns page."));
   if (data.is_seed) return box.replaceChildren(note("This is one of the 51 FBI wallets, so the route starts here."));
   const list = Object.assign(document.createElement("ol"), { className: "route" });
   const add = (className, ...content) => {
     const item = Object.assign(document.createElement("li"), { className });
+    item.style.setProperty("--i", list.children.length);  // the steps appear one after another
     item.append(...content);
     list.append(item);
   };
@@ -221,11 +238,13 @@ async function trace(address) {
     drawTrail(trail);
     if (graph) return drawGraph(graph);
     // Do not leave the network of the previous address on the page.
-    charts.graph?.chart.dispose();
+    charts.graph?.dispose();
     delete charts.graph;
+    document.getElementById("graph").classList.remove("loading");
     document.getElementById("graph").parentNode.querySelector("details")?.remove();
     document.getElementById("graph-note").textContent = "This address is not in the data.";
   } catch (error) {
+    for (const id of ["trail", "graph"]) document.getElementById(id).classList.remove("loading");
     showError(error);
   }
 }
@@ -241,11 +260,21 @@ function startTrace() {
 }
 
 function drawBitcoin(rows) {
-  const showNext = r => document.getElementById("bitcoin-next").replaceChildren(
-    note(`${r.address} received ${count(Math.round(r.eth))} ETH worth of bitcoin in ${r.swaps} swap${r.swaps === 1 ? "" : "s"}, starting ${r.first}.`),
-    r.next.length ? makeTable(["Bitcoin address", "BTC"], r.next.map(n => [n.address, n.btc.toFixed(4)]))
-                  : note("No payments from this address in the data."));
-  if (!rows.length) return document.getElementById("bitcoin-next").replaceChildren(note("No swaps to Bitcoin found."));
+  const showNext = r => {
+    const box = Object.assign(document.createElement("div"), { className: "swap" });
+    const text = note("");
+    text.append(linkOrText(r.address), ` received ${count(Math.round(r.eth))} ETH worth of bitcoin in ${r.swaps} swap${r.swaps === 1 ? "" : "s"}, starting ${r.first}.`);
+    text.classList.add("text-break");
+    const table = Object.assign(document.createElement("div"), { className: "table-responsive" });
+    table.append(r.next.length ? makeTable(["Bitcoin address", "BTC"], r.next.map(n => [n.address, n.btc.toFixed(4)]))
+                               : note("No payments from this address in the data."));
+    box.append(text, table);
+    document.getElementById("bitcoin-next").replaceChildren(box);
+  };
+  if (!rows.length) {
+    document.getElementById("bitcoin").classList.remove("loading");
+    return document.getElementById("bitcoin-next").replaceChildren(note("No swaps to Bitcoin found."));
+  }
   const chart = draw("bitcoin", c => ({
     grid: { ...grid, top: 8 }, xAxis: valueAxis(c, count),
     yAxis: { ...categoryAxis(c, rows.map(r => r.address)), inverse: true, axisLabel: { color: c.muted, formatter: short } },
@@ -258,13 +287,16 @@ function drawBitcoin(rows) {
 }
 
 function traceLink(address) {
-  const link = Object.assign(document.createElement("a"), { href: `trace.html?address=${address}`, textContent: "Trace" });
+  const link = Object.assign(document.createElement("a"), { href: `trace.html?address=${address}`, textContent: "Trace", className: "btn btn-sm btn-outline-primary" });
   link.setAttribute("aria-label", `Trace ${address}`);
   return link;
 }
 function drawPatterns(p) {
-  const show = (id, headers, rows) => document.getElementById(id).replaceChildren(
-    rows.length ? makeTable(headers, rows) : note("None found."));
+  const show = (id, headers, rows) => {
+    const box = document.getElementById(id);
+    box.classList.remove("loading");
+    box.replaceChildren(rows.length ? makeTable(headers, rows) : note("None found."));
+  };
   show("consolidation", ["Wallet", "Hop", "Senders", "USD received", ""],
     p.consolidation.map(r => [r.address, r.hop ?? "–", count(r.senders), usd(r.usd), traceLink(r.address)]));
   show("peel_chains", ["Wallet", "Received", "Sent on", "After", ""],
@@ -274,23 +306,52 @@ function drawPatterns(p) {
     p.pagerank.map(r => [r.address, r.is_contract ? "Contract" : "Wallet", r.hop ?? "–", r.score.toFixed(2), traceLink(r.address)]));
 }
 
+/* Resolves when the element scrolls into view, so that animations are seen. */
+const inView = element => new Promise(resolve => {
+  if (lessMotion || !window.IntersectionObserver) return resolve();
+  const observer = new IntersectionObserver(entries => {
+    if (!entries.some(e => e.isIntersecting)) return;
+    observer.disconnect();
+    resolve();
+  }, { threshold: 0.15 });
+  observer.observe(element);
+});
+
 /* Draw what is on this page. Each part loads on its own, so one failing request does not empty the page. */
-function load(id, path, show) {
-  if (document.getElementById(id)) get(path).then(show).catch(showError);
+function load(id, paths, show) {
+  const element = document.getElementById(id);
+  if (!element) return;
+  Promise.all([...paths.map(get), inView(element)]).then(results => show(...results)).catch(error => {
+    element.classList.remove("loading");
+    showError(error);
+  });
 }
+
+function startMap() {
+  const map = document.getElementById("map");
+  const button = document.getElementById("pause");
+  if (lessMotion) return map.pauseAnimations?.();
+  button.addEventListener("click", () => {
+    const paused = map.animationsPaused();
+    paused ? map.unpauseAnimations() : map.pauseAnimations();
+    button.textContent = paused ? "Pause animation" : "Play animation";
+  });
+}
+
 async function start() {
-  await document.fonts?.load("16px Overpass").catch(() => {});  // charts are drawn once, so the font must be there
-  load("summary", "/api/summary", drawSummary);
-  load("sankey", "/api/sankey", drawSankey);
-  load("share", "/api/exits", drawShare);
-  load("outflow", "/api/outflow/daily", drawOutflow);
-  if (document.getElementById("daily")) {
-    Promise.all([get("/api/exits/daily"), get("/api/exits")]).then(([daily, exits]) => drawDaily(daily, exits)).catch(showError);
-  }
-  load("activity", "/api/activity", drawActivity);
-  load("quality", "/api/quality", drawQuality);
-  load("bitcoin", "/api/bitcoin", drawBitcoin);
-  load("consolidation", "/api/patterns", drawPatterns);
+  if (document.getElementById("map")) startMap();
+  // Drawings animate when their file loads; load them again under another name once they are visible.
+  if (!lessMotion) document.querySelectorAll("main img").forEach(img => inView(img).then(() => { img.src = `${img.getAttribute("src")}?play`; }));
+  load("summary", ["/api/summary"], drawSummary);
+  load("consolidation", ["/api/patterns"], drawPatterns);
+  await document.fonts?.load("16px 'IBM Plex Sans'").catch(() => {});  // charts are drawn once, so the font must be there
+  load("sankey", ["/api/sankey"], drawSankey);
+  load("share", ["/api/exits"], drawShare);
+  load("outflow", ["/api/outflow/daily"], drawOutflow);
+  load("daily", ["/api/exits/daily", "/api/exits"], drawDaily);
+  load("activity", ["/api/activity"], drawActivity);
+  load("quality", ["/api/quality"], drawQuality);
+  load("bitcoin", ["/api/bitcoin"], drawBitcoin);
   if (document.getElementById("trace-form")) startTrace();
 }
 start();

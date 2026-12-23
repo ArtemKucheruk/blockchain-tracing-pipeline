@@ -1,93 +1,119 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About the data | Follow the stolen money</title>
 <meta name="description" content="Sources, cleaning and limits.">
 <link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+  integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="index.html">Follow the stolen money</a>
-    <nav aria-label="Main">
-      <a href="flow.html">Money flow</a>
-      <a href="trace.html">Trace a wallet</a>
-      <a href="timeline.html">Timeline</a>
-      <a href="bitcoin.html">Bitcoin</a>
-      <a href="patterns.html">Patterns</a>
-      <a href="data.html" aria-current="page">About the data</a>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-  <div class="intro">
-    <div>
-      <h1>About the data</h1>
-      <p>Raw blockchain data is messy. Scammers even send fake coins to known hacker wallets. This page explains where the data comes from, what was removed, and what remains uncertain.</p>
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Main">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="img/trace.svg" alt="" width="43" height="24">Follow the stolen money</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="flow.html">Money flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="trace.html">Trace a wallet</a></li>
+        <li class="nav-item"><a class="nav-link" href="timeline.html">Timeline</a></li>
+        <li class="nav-item"><a class="nav-link" href="bitcoin.html">Bitcoin</a></li>
+        <li class="nav-item"><a class="nav-link" href="patterns.html">Patterns</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="data.html">About the data</a></li>
+      </ul>
     </div>
-    <img src="img/cleaning.svg" alt="" width="320" height="180">
   </div>
-  <p id="error" role="alert" hidden></p>
-  <section class="reading">
-    <h2>From source to screen</h2>
-    <ol class="steps">
-      <li><h3>Collect</h3><p>Starting from the 51 FBI wallets, a program follows payments of at least 1 ETH, up to 6 hops and 50 receivers per wallet.</p></li>
-      <li><h3>Clean</h3><p>Duplicates, failed payments and fake coins are removed. Every amount gets its value in US dollars.</p></li>
-      <li><h3>Connect</h3><p>Wallets become points and payments become lines in a graph database, so routes and patterns can be searched.</p></li>
+</nav>
+<main class="container pb-5">
+  <div class="row align-items-center gy-4 py-5">
+    <div class="col-lg-8 hero-text">
+      <h1>About the data</h1>
+      <p class="lead mt-3 mb-0">Raw blockchain data is messy. Scammers even send fake coins to known hacker wallets. This page explains where the data comes from, what was removed, and what remains uncertain.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end"><img src="img/cleaning.svg" alt="" width="290" height="163"></div>
+  </div>
+  <div id="error" class="alert alert-danger mt-4" role="alert" hidden></div>
+  <section>
+    <h2 class="mb-4">From source to screen</h2>
+    <ol class="steps row gy-4">
+      <li class="col-md-4 reveal"><h3>Collect</h3><p class="text-secondary mb-0">Starting from the 51 FBI wallets, a program follows payments of at least 1 ETH, up to 6 hops and 50 receivers per wallet.</p></li>
+      <li class="col-md-4 reveal"><h3>Clean</h3><p class="text-secondary mb-0">Duplicates, failed payments and fake coins are removed. Every amount gets its value in US dollars.</p></li>
+      <li class="col-md-4 reveal"><h3>Connect</h3><p class="text-secondary mb-0">Wallets become points and payments become lines in a graph database, so routes and patterns can be searched.</p></li>
     </ol>
   </section>
-  <section class="panel">
-    <h2>What cleaning removed</h2>
-    <p>Rows removed from the raw data, per reason.</p>
-    <div class="chart" id="quality"></div>
+  <section class="card reveal mt-5">
+    <div class="card-body">
+      <h2 class="h3">What cleaning removed</h2>
+      <p class="text-secondary">Rows removed from the raw data, per reason.</p>
+      <div class="chart loading" id="quality"></div>
+    </div>
   </section>
-  <section class="reading">
-    <h2>Why these rows had to go</h2>
-    <dl class="words">
-      <dt>Duplicates</dt><dd>A payment appears in the history of both the sender and the receiver. Counted twice, every total would be wrong.</dd>
-      <dt>Failed</dt><dd>Payments that were refused still appear on the blockchain, but no money moved.</dd>
-      <dt>Scam tokens</dt><dd>Anyone can create a coin and name it USDT. Only eight well-known tokens are kept.</dd>
-      <dt>Zero-value spam</dt><dd>Payments of nothing, sent so that a lookalike address shows up in someone's history.</dd>
-    </dl>
+  <section class="mt-5 reveal">
+    <h2 class="mb-3">Why these rows had to go</h2>
+  <div class="accordion" id="help">
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help0" aria-expanded="true" aria-controls="help0">Duplicates</button></h3>
+      <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">A payment appears in the history of both the sender and the receiver. Counted twice, every total would be wrong.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1" aria-expanded="false" aria-controls="help1">Failed payments</button></h3>
+      <div id="help1" class="accordion-collapse collapse"><div class="accordion-body">Payments that were refused still appear on the blockchain, but no money moved.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2" aria-expanded="false" aria-controls="help2">Scam tokens</button></h3>
+      <div id="help2" class="accordion-collapse collapse"><div class="accordion-body">Anyone can create a coin and name it USDT. Only eight well-known tokens are kept.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3" aria-expanded="false" aria-controls="help3">Zero-value spam</button></h3>
+      <div id="help3" class="accordion-collapse collapse"><div class="accordion-body">Payments of nothing, sent so that a lookalike address shows up in someone's history.</div></div>
+    </div>
+  </div>
   </section>
-  <section class="reading">
-    <h2>What this site cannot tell you</h2>
-    <ul>
-      <li>Who owns a wallet. The further from the FBI wallets, the less certain the link with the theft.</li>
-      <li>What happens inside an exchange. The trail stops where customers' money is mixed.</li>
-      <li>Which exact coins moved. A wallet may also have sent money that had nothing to do with the theft.</li>
-      <li>Anything after 30 April 2025 on Ethereum.</li>
-    </ul>
-  </section>
-  <section class="reading">
-    <h2>Words used on this site</h2>
-    <dl class="words">
-      <dt>Wallet</dt><dd>An address that can hold and send coins, comparable to a bank account without a name.</dd>
-      <dt>Hop</dt><dd>One payment further away from an FBI wallet.</dd>
-      <dt>End point</dt><dd>An exchange, bridge or contract where the trail stops.</dd>
-      <dt>Bridge</dt><dd>A service that moves value from one blockchain to another.</dd>
-      <dt>Contract</dt><dd>A program that lives on the blockchain and can receive money.</dd>
-    </dl>
-  </section>
-  <section class="reading">
-    <h2>Sources</h2>
-    <ul>
-      <li><a href="https://www.ic3.gov/PSA/2025/PSA250226">FBI announcement</a> of 26 February 2025: the 51 starting wallets</li>
-      <li><a href="https://etherscan.io">Etherscan</a>: Ethereum payments and names of exchange wallets</li>
-      <li><a href="https://mempool.space">mempool.space</a>: Bitcoin payments</li>
-      <li><a href="https://www.coinbase.com">Coinbase</a>: hourly prices of ether and bitcoin</li>
-    </ul>
-  </section>
+  <div class="row gy-5 gx-lg-5 mt-0">
+    <section class="col-lg-6">
+      <h2 class="mb-3">What this site cannot tell you</h2>
+      <ul class="ps-3 mb-0">
+        <li class="mb-2">Who owns a wallet. The further from the FBI wallets, the less certain the link with the theft.</li>
+        <li class="mb-2">What happens inside an exchange. The trail stops where customers' money is mixed.</li>
+        <li class="mb-2">Which exact coins moved. A wallet may also have sent money that had nothing to do with the theft.</li>
+        <li>Anything after 30 April 2025 on Ethereum.</li>
+      </ul>
+    </section>
+    <section class="col-lg-6">
+      <h2 class="mb-3">Sources</h2>
+      <ul class="ps-3 mb-0">
+        <li class="mb-2"><a href="https://www.ic3.gov/PSA/2025/PSA250226">FBI announcement</a> of 26 February 2025: the 51 starting wallets</li>
+        <li class="mb-2"><a href="https://etherscan.io">Etherscan</a>: Ethereum payments and names of exchange wallets</li>
+        <li class="mb-2"><a href="https://mempool.space">mempool.space</a>: Bitcoin payments</li>
+        <li><a href="https://www.coinbase.com">Coinbase</a>: hourly prices of ether and bitcoin</li>
+      </ul>
+    </section>
+    <section class="col-12">
+      <h2 class="mb-3">Words used on this site</h2>
+      <dl class="words row mb-0">
+        <dt class="col-sm-2">Wallet</dt><dd class="col-sm-10">An address that can hold and send coins, comparable to a bank account without a name.</dd>
+        <dt class="col-sm-2">Hop</dt><dd class="col-sm-10">One payment further away from an FBI wallet.</dd>
+        <dt class="col-sm-2">End point</dt><dd class="col-sm-10">An exchange, bridge or contract where the trail stops.</dd>
+        <dt class="col-sm-2">Bridge</dt><dd class="col-sm-10">A service that moves value from one blockchain to another.</dd>
+        <dt class="col-sm-2">Contract</dt><dd class="col-sm-10 mb-0">A program that lives on the blockchain and can receive money.</dd>
+      </dl>
+    </section>
+  </div>
 </main>
-<footer class="bottom">
-  <div class="wrap">
-    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+<footer class="border-top py-4">
+  <div class="container text-secondary small">
+    <p class="mb-0">Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
        being on the trail does not prove that its owner did anything wrong.</p>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
   integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
 <script src="config.js"></script>

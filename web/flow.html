@@ -1,62 +1,95 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Money flow | Follow the stolen money</title>
 <meta name="description" content="Where the stolen money went, hop by hop.">
 <link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+  integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="index.html">Follow the stolen money</a>
-    <nav aria-label="Main">
-      <a href="flow.html" aria-current="page">Money flow</a>
-      <a href="trace.html">Trace a wallet</a>
-      <a href="timeline.html">Timeline</a>
-      <a href="bitcoin.html">Bitcoin</a>
-      <a href="patterns.html">Patterns</a>
-      <a href="data.html">About the data</a>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-  <div class="intro">
-    <div>
-      <h1>Money flow</h1>
-      <p>The thieves did not send the money straight to an exchange. It first passed through layer after layer of new wallets. This page shows those layers and where they end.</p>
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Main">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="img/trace.svg" alt="" width="43" height="24">Follow the stolen money</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="flow.html">Money flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="trace.html">Trace a wallet</a></li>
+        <li class="nav-item"><a class="nav-link" href="timeline.html">Timeline</a></li>
+        <li class="nav-item"><a class="nav-link" href="bitcoin.html">Bitcoin</a></li>
+        <li class="nav-item"><a class="nav-link" href="patterns.html">Patterns</a></li>
+        <li class="nav-item"><a class="nav-link" href="data.html">About the data</a></li>
+      </ul>
     </div>
-    <img src="img/flow.svg" alt="" width="320" height="180">
   </div>
-  <p id="error" role="alert" hidden></p>
-  <section class="panel">
-    <h2>From the FBI wallets to the end points</h2>
-    <p>The wider the band, the more US dollars moved.</p>
-    <div class="chart tall" id="sankey"></div>
+</nav>
+<main class="container pb-5">
+  <div class="row align-items-center gy-4 py-5">
+    <div class="col-lg-8 hero-text">
+      <h1>Money flow</h1>
+      <p class="lead mt-3 mb-0">The thieves did not send the money straight to an exchange. It first passed through layer after layer of new wallets. This page shows those layers and where they end.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end"><img src="img/flow.svg" alt="" width="290" height="163"></div>
+  </div>
+  <div id="error" class="alert alert-danger mt-4" role="alert" hidden></div>
+  <section class="card reveal ">
+    <div class="card-body">
+      <h2 class="h3">From the FBI wallets to the end points</h2>
+      <p class="text-secondary">The wider the band, the more US dollars moved. Hover over a band for the amount.</p>
+      <div class="chart tall loading" id="sankey"></div>
+    </div>
   </section>
-  <section class="reading">
-    <h2>How to read this</h2>
-    <ul>
-      <li><strong>Hop 1</strong> is every wallet that received money directly from an FBI wallet. Hop 2 received it from hop 1, and so on.</li>
-      <li><strong>End points</strong>, in orange, are exchanges, bridges and other contracts. The trail stops there, because their money is mixed with that of other customers.</li>
-      <li><strong>Other contracts</strong> are programs on the blockchain that this site has no name for, such as trading apps.</li>
-      <li>Money that went back to an earlier hop is left out. The same dollar can also pass several hops, so do not add the bands together.</li>
-    </ul>
+  <div class="row g-4 mt-0">
+    <div class="col-lg-7">
+  <section class="card reveal h-100">
+    <div class="card-body">
+      <h2 class="h3">Share per end point</h2>
+      <p class="text-secondary">US dollars received, as a share of everything that reached an end point.</p>
+      <div class="chart loading" id="share"></div>
+    </div>
   </section>
-  <section class="panel">
-    <h2>Share per end point</h2>
-    <p>US dollars received by each service, as a share of everything that reached an end point.</p>
-    <div class="chart" id="share"></div>
-  </section>
+    </div>
+    <div class="col-lg-5">
+  <div class="accordion" id="help">
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help0" aria-expanded="true" aria-controls="help0">What is a hop?</button></h3>
+      <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">Hop 1 is every wallet that received money directly from an FBI wallet. Hop 2 received it from hop 1, and so on.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1" aria-expanded="false" aria-controls="help1">Why does the trail stop at an end point?</button></h3>
+      <div id="help1" class="accordion-collapse collapse"><div class="accordion-body">End points, in orange, are exchanges, bridges and other contracts. Their money is mixed with that of other customers, so following it further would lead to innocent people.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2" aria-expanded="false" aria-controls="help2">What are other contracts?</button></h3>
+      <div id="help2" class="accordion-collapse collapse"><div class="accordion-body">Programs on the blockchain that this site has no name for, such as trading apps.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3" aria-expanded="false" aria-controls="help3">Can I add the bands together?</button></h3>
+      <div id="help3" class="accordion-collapse collapse"><div class="accordion-body">No. The same dollar can pass several hops. Money that went back to an earlier hop is left out.</div></div>
+    </div>
+  </div>
+    </div>
+  </div>
+  <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <span class="text-secondary">Continue with</span>
+    <a class="btn btn-outline-primary" href="trace.html">Trace a wallet</a>
+  </div>
 </main>
-<footer class="bottom">
-  <div class="wrap">
-    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+<footer class="border-top py-4">
+  <div class="container text-secondary small">
+    <p class="mb-0">Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
        being on the trail does not prove that its owner did anything wrong.</p>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
   integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
 <script src="config.js"></script>

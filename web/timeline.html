@@ -1,65 +1,91 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bs-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Timeline | Follow the stolen money</title>
 <meta name="description" content="When the stolen money moved.">
 <link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+  integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX" crossorigin="anonymous">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="index.html">Follow the stolen money</a>
-    <nav aria-label="Main">
-      <a href="flow.html">Money flow</a>
-      <a href="trace.html">Trace a wallet</a>
-      <a href="timeline.html" aria-current="page">Timeline</a>
-      <a href="bitcoin.html">Bitcoin</a>
-      <a href="patterns.html">Patterns</a>
-      <a href="data.html">About the data</a>
-    </nav>
-  </div>
-</header>
-<main class="wrap">
-  <div class="intro">
-    <div>
-      <h1>Timeline</h1>
-      <p>Speed matters in laundering: money that has already moved on can no longer be frozen. These charts show when the money left and which way it went each day.</p>
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Main">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">
+      <img src="img/trace.svg" alt="" width="43" height="24">Follow the stolen money</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="flow.html">Money flow</a></li>
+        <li class="nav-item"><a class="nav-link" href="trace.html">Trace a wallet</a></li>
+        <li class="nav-item"><a class="nav-link active" aria-current="page" href="timeline.html">Timeline</a></li>
+        <li class="nav-item"><a class="nav-link" href="bitcoin.html">Bitcoin</a></li>
+        <li class="nav-item"><a class="nav-link" href="patterns.html">Patterns</a></li>
+        <li class="nav-item"><a class="nav-link" href="data.html">About the data</a></li>
+      </ul>
     </div>
-    <img src="img/timeline.svg" alt="" width="320" height="180">
   </div>
-  <p id="error" role="alert" hidden></p>
-  <section class="panel">
-    <h2>How fast it left the FBI wallets</h2>
-    <p>Total US dollars sent since 21 February 2025. A steep line means a busy day.</p>
-    <div class="chart" id="outflow"></div>
+</nav>
+<main class="container pb-5">
+  <div class="row align-items-center gy-4 py-5">
+    <div class="col-lg-8 hero-text">
+      <h1>Timeline</h1>
+      <p class="lead mt-3 mb-0">Speed matters in laundering: money that has already moved on can no longer be frozen. These charts show when the money left and which way it went each day.</p>
+    </div>
+    <div class="col-lg-4 text-lg-end"><img src="img/timeline.svg" alt="" width="290" height="163"></div>
+  </div>
+  <div id="error" class="alert alert-danger mt-4" role="alert" hidden></div>
+  <section class="card reveal ">
+    <div class="card-body">
+      <h2 class="h3">How fast it left the FBI wallets</h2>
+      <p class="text-secondary">Total US dollars sent since 21 February 2025. A steep line means a busy day.</p>
+      <div class="chart loading" id="outflow"></div>
+    </div>
   </section>
-  <section class="panel">
-    <h2>End points per day</h2>
-    <p>US dollars received each day. Click a name in the legend to hide or show it.</p>
-    <div class="chart" id="daily"></div>
+  <section class="card reveal mt-4">
+    <div class="card-body">
+      <h2 class="h3">End points per day</h2>
+      <p class="text-secondary">US dollars received each day. Click a name in the legend to hide or show it.</p>
+      <div class="chart loading" id="daily"></div>
+    </div>
   </section>
-  <section class="panel">
-    <h2>Active hours</h2>
-    <p>Number of payments per weekday and hour. The scale below the chart shows which color means more.</p>
-    <div class="chart" id="activity"></div>
+  <section class="card reveal mt-4">
+    <div class="card-body">
+      <h2 class="h3">Active hours</h2>
+      <p class="text-secondary">Number of payments per weekday and hour. Darker means more.</p>
+      <div class="chart loading" id="activity"></div>
+    </div>
   </section>
-  <section class="reading">
-    <h2>How to read this</h2>
-    <ul>
-      <li>Times are in <strong>UTC</strong>. Add 9 hours for Pyongyang and 1 hour for Brussels in winter.</li>
-      <li>Active hours can hint at a working day, but many payments are sent by scripts that never sleep.</li>
-    </ul>
+  <section class="mt-5 reveal">
+    <h2 class="mb-3">How to read this</h2>
+  <div class="accordion" id="help">
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help0" aria-expanded="true" aria-controls="help0">Which time zone is this?</button></h3>
+      <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">UTC. Add 9 hours for Pyongyang and 1 hour for Brussels in winter.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1" aria-expanded="false" aria-controls="help1">Do active hours show when the thieves work?</button></h3>
+      <div id="help1" class="accordion-collapse collapse"><div class="accordion-body">They can hint at a working day, but many payments are sent by scripts that never sleep.</div></div>
+    </div>
+  </div>
   </section>
+  <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center gap-3 flex-wrap">
+    <span class="text-secondary">Continue with</span>
+    <a class="btn btn-outline-primary" href="bitcoin.html">Bitcoin</a>
+  </div>
 </main>
-<footer class="bottom">
-  <div class="wrap">
-    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+<footer class="border-top py-4">
+  <div class="container text-secondary small">
+    <p class="mb-0">Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
        being on the trail does not prove that its owner did anything wrong.</p>
   </div>
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"
+  integrity="sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
   integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
 <script src="config.js"></script>
