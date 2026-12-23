@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin | Follow the stolen money</title>
+<meta name="description" content="Where the stolen money continued on the Bitcoin blockchain.">
+<link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Follow the stolen money</a>
+    <nav aria-label="Main">
+      <a href="flow.html">Money flow</a>
+      <a href="trace.html">Trace a wallet</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="bitcoin.html" aria-current="page">Bitcoin</a>
+      <a href="patterns.html">Patterns</a>
+      <a href="data.html">About the data</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Continued on Bitcoin</h1>
+      <p>THORChain swaps coins between blockchains without an account. Ether goes in on one side, bitcoin comes out on the other. It looks like the trail ends there, but it does not.</p>
+    </div>
+    <img src="img/bitcoin.svg" alt="" width="320" height="180">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="reading">
+    <h2>How the trail crosses over</h2>
+    <p style="margin-top:10px">Whoever swaps through THORChain has to say where the bitcoin should go. That instruction is written into the Ethereum
+       payment as readable text, for example <code>=:BTC.BTC:bc1q…</code>. This site reads it from every payment, so it knows
+       which Bitcoin address received the money.</p>
+  </section>
+  <div class="pair">
+    <section class="panel">
+      <h2>Largest receivers</h2>
+      <p>ETH swapped, per Bitcoin address. Click a bar to see what happened next.</p>
+      <div class="chart" id="bitcoin"></div>
+    </section>
+    <section class="panel">
+      <h2>Where it went next</h2>
+      <p>Largest payments made by the chosen address.</p>
+      <div id="bitcoin-next" aria-live="polite"></div>
+    </section>
+  </div>
+  <section class="reading">
+    <h2>Good to know</h2>
+    <ul>
+      <li>The trail is followed for one step on Bitcoin, using the 50 newest transactions of each address.</li>
+      <li>According to <a href="https://www.elliptic.co/blog/bybit-exploit-six-months-on">Elliptic</a>, bitcoin from the hack later went through mixers and Wasabi Wallet, which blend the coins of many people. Following it there needs other methods.</li>
+    </ul>
+  </section>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+       being on the trail does not prove that its owner did anything wrong.</p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+  integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

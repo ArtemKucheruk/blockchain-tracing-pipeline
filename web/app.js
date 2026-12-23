@@ -1,9 +1,9 @@
 const dark = matchMedia("(prefers-color-scheme: dark)");
 const colors = () => dark.matches
   ? { series: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"],
-      surface: "#191919", ink: "#efefef", muted: "#9c9c9c", line: "#303030", ramp: ["#0e3d7e", "#cce3fd"] }
+      surface: "#16202e", ink: "#e9eff7", muted: "#a3b1c4", line: "#2b394c", ramp: ["#0e3d7e", "#cce3fd"] }
   : { series: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-      surface: "#ffffff", ink: "#191919", muted: "#666666", line: "#e7e7e7", ramp: ["#cce3fd", "#0e3d7e"] };
+      surface: "#ffffff", ink: "#14243b", muted: "#4c5d75", line: "#d3dde8", ramp: ["#cce3fd", "#0e3d7e"] };
 
 const usd = v => "$" + Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(v);
 const count = v => Intl.NumberFormat("en").format(v);
@@ -65,7 +65,7 @@ function draw(id, build, headers, rows) {
 function render(id) {
   const c = colors();
   charts[id].chart.setOption({
-    textStyle: { color: c.muted, fontFamily: "system-ui, sans-serif" }, animationDuration: 300,
+    textStyle: { color: c.muted, fontFamily: "Overpass, system-ui, sans-serif" }, animationDuration: 300,
     tooltip: { backgroundColor: c.surface, borderColor: c.line, textStyle: { color: c.ink } },
     ...charts[id].build(c),
   }, true);
@@ -159,10 +159,9 @@ function drawQuality(stats) {
 }
 
 const GROUPS = ["FBI wallet", "Other wallet", "Service or contract"];
-async function drawGraph(address, depth) {
-  const data = await get(`/api/graph?depth=${depth}` + (address ? `&address=${address}` : ""));
-  const form = document.getElementById("graph-form");
-  form.elements.address.value = data.root;
+function drawGraph(data) {
+  document.getElementById("graph-note").textContent = data.links.length
+    ? `Payments that started from ${short(data.root)}.` : `${short(data.root)} sent no further payments in this data.`;
   const group = n => n.is_seed ? 0 : n.service || n.is_contract ? 2 : 1;
   const largest = Math.max(1, ...data.links.map(l => l.usd));
   const chart = draw("graph", c => ({
@@ -178,23 +177,12 @@ async function drawGraph(address, depth) {
         lineStyle: { width: 1 + 5 * Math.sqrt(l.usd / largest), curveness: 0.1 } })) }],
   }), ["From", "To", "USD"], data.links.map(l => [l.source, l.target, usd(l.usd)]));
   chart.off("click");
-  chart.on("click", p => p.dataType === "node" && drawGraph(p.data.id, form.elements.depth.value).catch(showError));
+  chart.on("click", p => p.dataType === "node" && trace(p.data.id));
 }
-document.getElementById("graph-form").addEventListener("submit", event => {
-  event.preventDefault();
-  drawGraph(event.target.elements.address.value.trim(), event.target.elements.depth.value).catch(showError);
-});
 
-async function drawTrail(address) {
+function drawTrail(data) {
   const box = document.getElementById("trail");
-  let data;
-  try {
-    data = await get("/api/trail" + (address ? `?address=${address}` : ""));
-  } catch (error) {
-    if (!error.message.endsWith(" 404")) throw error;
-    return box.replaceChildren(note("No route from an FBI wallet to this address in the data."));
-  }
-  document.getElementById("trail-form").elements.address.value = data.address;
+  if (!data) return box.replaceChildren(note("No route from an FBI wallet to this address in the data. Check the address, or try one from the Patterns page."));
   if (data.is_seed) return box.replaceChildren(note("This is one of the 51 FBI wallets, so the route starts here."));
   const list = Object.assign(document.createElement("ol"), { className: "route" });
   const add = (className, ...content) => {
@@ -205,15 +193,52 @@ async function drawTrail(address) {
   add("", linkOrText(data.steps[0].source), " (FBI wallet)");
   data.steps.forEach((s, i) => {
     const days = s.first === s.last ? `on ${s.first}` : `from ${s.first} to ${s.last}`;
-    add("step", `${usd(s.usd)} in ${count(s.transfers)} transfer${s.transfers === 1 ? "" : "s"}, ${days}`);
+    add("step", `${usd(s.usd)} in ${count(s.transfers)} payment${s.transfers === 1 ? "" : "s"}, ${days}`);
     add("", linkOrText(s.target), i === data.steps.length - 1 && data.service ? ` (${data.service})` : "");
   });
   box.replaceChildren(list);
 }
-document.getElementById("trail-form").addEventListener("submit", event => {
-  event.preventDefault();
-  drawTrail(event.target.elements.address.value.trim()).catch(showError);
+
+/* Route and network for one address. The address is kept in the page's URL, so a trace can be shared. */
+const ADDRESS = /^0x[0-9a-f]{40}$/i;
+const orNull = promise => promise.catch(error => {
+  if (error.message.endsWith(" 404")) return null;
+  throw error;
 });
+let latestTrace = 0;
+async function trace(address) {
+  const turn = ++latestTrace;
+  const input = document.getElementById("trace-form").elements.address;
+  const depth = document.getElementById("graph-form").elements.depth.value;
+  try {
+    const trail = await orNull(get("/api/trail" + (address ? `?address=${address}` : "")));
+    // Without an address the example is an end point, which sends nothing on: show the start of its route instead.
+    const root = address || trail?.steps[0]?.source;
+    const graph = await orNull(get(`/api/graph?depth=${depth}` + (root ? `&address=${root}` : "")));
+    if (turn !== latestTrace) return;  // a newer trace was started meanwhile
+    input.value = address || trail?.address || "";
+    history.replaceState(null, "", address ? `?address=${address}` : location.pathname);
+    drawTrail(trail);
+    if (graph) return drawGraph(graph);
+    // Do not leave the network of the previous address on the page.
+    charts.graph?.chart.dispose();
+    delete charts.graph;
+    document.getElementById("graph").parentNode.querySelector("details")?.remove();
+    document.getElementById("graph-note").textContent = "This address is not in the data.";
+  } catch (error) {
+    showError(error);
+  }
+}
+
+function startTrace() {
+  const current = () => new URLSearchParams(location.search).get("address") ?? "";
+  document.getElementById("trace-form").addEventListener("submit", event => {
+    event.preventDefault();
+    trace(event.target.elements.address.value.trim());
+  });
+  document.getElementById("graph-form").addEventListener("change", () => trace(current()));
+  trace(ADDRESS.test(current()) ? current() : "");
+}
 
 function drawBitcoin(rows) {
   const showNext = r => document.getElementById("bitcoin-next").replaceChildren(
@@ -232,38 +257,40 @@ function drawBitcoin(rows) {
   showNext(rows[0]);
 }
 
-function traceButton(address) {
-  const button = Object.assign(document.createElement("button"), { type: "button", textContent: "Trace" });
-  button.setAttribute("aria-label", `Trace ${address}`);
-  button.addEventListener("click", () => {
-    drawTrail(address).catch(showError);
-    document.getElementById("trail-form").scrollIntoView({ block: "center" });
-  });
-  return button;
+function traceLink(address) {
+  const link = Object.assign(document.createElement("a"), { href: `trace.html?address=${address}`, textContent: "Trace" });
+  link.setAttribute("aria-label", `Trace ${address}`);
+  return link;
 }
 function drawPatterns(p) {
   const show = (id, headers, rows) => document.getElementById(id).replaceChildren(
     rows.length ? makeTable(headers, rows) : note("None found."));
   show("consolidation", ["Wallet", "Hop", "Senders", "USD received", ""],
-    p.consolidation.map(r => [r.address, r.hop ?? "–", count(r.senders), usd(r.usd), traceButton(r.address)]));
+    p.consolidation.map(r => [r.address, r.hop ?? "–", count(r.senders), usd(r.usd), traceLink(r.address)]));
   show("peel_chains", ["Wallet", "Received", "Sent on", "After", ""],
     p.peel_chains.map(r => [r.address, `${r.amount_in.toFixed(2)} ${r.asset}`, `${r.amount_out.toFixed(2)} ${r.asset}`,
-      `${count(Math.round(r.minutes))} min`, traceButton(r.address)]));
+      `${count(Math.round(r.minutes))} min`, traceLink(r.address)]));
   show("pagerank", ["Address", "Kind", "Hop", "Score", ""],
-    p.pagerank.map(r => [r.address, r.is_contract ? "Contract" : "Wallet", r.hop ?? "–", r.score.toFixed(2), traceButton(r.address)]));
+    p.pagerank.map(r => [r.address, r.is_contract ? "Contract" : "Wallet", r.hop ?? "–", r.score.toFixed(2), traceLink(r.address)]));
 }
 
-/* Each chart loads on its own, so one failing endpoint does not empty the page. */
-get("/api/summary").then(drawSummary).catch(showError);
-get("/api/sankey").then(drawSankey).catch(showError);
-get("/api/outflow/daily").then(drawOutflow).catch(showError);
-get("/api/activity").then(drawActivity).catch(showError);
-get("/api/quality").then(drawQuality).catch(showError);
-Promise.all([get("/api/exits"), get("/api/exits/daily")]).then(([exits, daily]) => {
-  drawShare(exits);
-  drawDaily(daily, exits);
-}).catch(showError);
-drawGraph("", 2).catch(showError);
-drawTrail("").catch(showError);
-get("/api/bitcoin").then(drawBitcoin).catch(showError);
-get("/api/patterns").then(drawPatterns).catch(showError);
+/* Draw what is on this page. Each part loads on its own, so one failing request does not empty the page. */
+function load(id, path, show) {
+  if (document.getElementById(id)) get(path).then(show).catch(showError);
+}
+async function start() {
+  await document.fonts?.load("16px Overpass").catch(() => {});  // charts are drawn once, so the font must be there
+  load("summary", "/api/summary", drawSummary);
+  load("sankey", "/api/sankey", drawSankey);
+  load("share", "/api/exits", drawShare);
+  load("outflow", "/api/outflow/daily", drawOutflow);
+  if (document.getElementById("daily")) {
+    Promise.all([get("/api/exits/daily"), get("/api/exits")]).then(([daily, exits]) => drawDaily(daily, exits)).catch(showError);
+  }
+  load("activity", "/api/activity", drawActivity);
+  load("quality", "/api/quality", drawQuality);
+  load("bitcoin", "/api/bitcoin", drawBitcoin);
+  load("consolidation", "/api/patterns", drawPatterns);
+  if (document.getElementById("trace-form")) startTrace();
+}
+start();

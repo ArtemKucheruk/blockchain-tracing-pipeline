@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><style>
+.w{stroke:#257de0}.e{stroke:#f47230}.g{stroke:#b9c6d6}.l{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.t{stroke-width:4}
+.s{fill:#fff;stroke-width:5}.fw{fill:#257de0}.fe{fill:#f47230}.fg{fill:#b9c6d6}
+@media (prefers-color-scheme:dark){.w{stroke:#338ced}.e{stroke:#e76624}.g{stroke:#44546b}.s{fill:#16202e}.fw{fill:#338ced}.fe{fill:#e76624}.fg{fill:#44546b}}
+</style><path class="l w" d="M24 90H296"/><path class="l w" d="M96 90L136 40H240"/><path class="l w" d="M96 90L136 140H240"/><path class="l e" d="M240 40H296"/><path class="l e" d="M240 90H296"/><path class="l e" d="M240 140H296"/><circle class="s w" cx="24" cy="90" r="12"/><circle class="s w" cx="96" cy="90" r="9"/><circle class="s w" cx="240" cy="40" r="9"/><circle class="s e" cx="296" cy="40" r="12"/><circle class="s w" cx="240" cy="90" r="9"/><circle class="s e" cx="296" cy="90" r="12"/><circle class="s w" cx="240" cy="140" r="9"/><circle class="s e" cx="296" cy="140" r="12"/></svg>

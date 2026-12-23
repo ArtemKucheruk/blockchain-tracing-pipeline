@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><style>
+.w{stroke:#257de0}.e{stroke:#f47230}.g{stroke:#b9c6d6}.l{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}.t{stroke-width:4}
+.s{fill:#fff;stroke-width:5}.fw{fill:#257de0}.fe{fill:#f47230}.fg{fill:#b9c6d6}
+@media (prefers-color-scheme:dark){.w{stroke:#338ced}.e{stroke:#e76624}.g{stroke:#44546b}.s{fill:#16202e}.fw{fill:#338ced}.fe{fill:#e76624}.fg{fill:#44546b}}
+</style><path class="l w" d="M28 70H292"/><path class="l g t" d="M94 70V124"/><circle class="s g" cx="94" cy="130" r="6"/><path class="l g t" d="M160 70V124"/><circle class="s g" cx="160" cy="130" r="6"/><path class="l g t" d="M226 70V124"/><circle class="s g" cx="226" cy="130" r="6"/><circle class="s w" cx="28" cy="70" r="16"/><circle class="s w" cx="94" cy="70" r="15"/><circle class="s w" cx="160" cy="70" r="14"/><circle class="s w" cx="226" cy="70" r="13"/><circle class="s w" cx="292" cy="70" r="12"/></svg>

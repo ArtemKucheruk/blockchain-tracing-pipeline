@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money flow | Follow the stolen money</title>
+<meta name="description" content="Where the stolen money went, hop by hop.">
+<link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Follow the stolen money</a>
+    <nav aria-label="Main">
+      <a href="flow.html" aria-current="page">Money flow</a>
+      <a href="trace.html">Trace a wallet</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="patterns.html">Patterns</a>
+      <a href="data.html">About the data</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Money flow</h1>
+      <p>The thieves did not send the money straight to an exchange. It first passed through layer after layer of new wallets. This page shows those layers and where they end.</p>
+    </div>
+    <img src="img/flow.svg" alt="" width="320" height="180">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel">
+    <h2>From the FBI wallets to the end points</h2>
+    <p>The wider the band, the more US dollars moved.</p>
+    <div class="chart tall" id="sankey"></div>
+  </section>
+  <section class="reading">
+    <h2>How to read this</h2>
+    <ul>
+      <li><strong>Hop 1</strong> is every wallet that received money directly from an FBI wallet. Hop 2 received it from hop 1, and so on.</li>
+      <li><strong>End points</strong>, in orange, are exchanges, bridges and other contracts. The trail stops there, because their money is mixed with that of other customers.</li>
+      <li><strong>Other contracts</strong> are programs on the blockchain that this site has no name for, such as trading apps.</li>
+      <li>Money that went back to an earlier hop is left out. The same dollar can also pass several hops, so do not add the bands together.</li>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Share per end point</h2>
+    <p>US dollars received by each service, as a share of everything that reached an end point.</p>
+    <div class="chart" id="share"></div>
+  </section>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+       being on the trail does not prove that its owner did anything wrong.</p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+  integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

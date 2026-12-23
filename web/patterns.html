@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns | Follow the stolen money</title>
+<meta name="description" content="Wallets that behave like money launderers.">
+<link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Follow the stolen money</a>
+    <nav aria-label="Main">
+      <a href="flow.html">Money flow</a>
+      <a href="trace.html">Trace a wallet</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="patterns.html" aria-current="page">Patterns</a>
+      <a href="data.html">About the data</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Patterns</h1>
+      <p>Laundering leaves shapes behind. A graph database can search for a shape instead of a name, which is how these wallets were found. A match is a reason to look closer, not proof.</p>
+    </div>
+    <img src="img/central.svg" alt="" width="320" height="180">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="pattern">
+    <img src="img/collecting.svg" alt="" width="260" height="146">
+    <div>
+      <h2>Collecting wallets</h2>
+      <p>Money that was split over many wallets has to come together again before it can be cashed out. These wallets received payments from at least five different wallets on the trail.</p>
+    </div>
+    <div class="panel table" id="consolidation"></div>
+  </section>
+  <section class="pattern">
+    <img src="img/passthrough.svg" alt="" width="260" height="146">
+    <div>
+      <h2>Pass-through wallets</h2>
+      <p>These wallets received a payment of at least $10,000 and sent on 98% or more of it within a day. Many of them in a row form a peel chain, which makes a trail longer without any other purpose.</p>
+    </div>
+    <div class="panel table" id="peel_chains"></div>
+  </section>
+  <section class="pattern">
+    <img src="img/central.svg" alt="" width="260" height="146">
+    <div>
+      <h2>Most central wallets</h2>
+      <p>PageRank was made to rank web pages by the links pointing to them. Here it ranks addresses by the payments arriving there. A high score means that much of the network leads to this address.</p>
+    </div>
+    <div class="panel table" id="pagerank"></div>
+  </section>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+       being on the trail does not prove that its owner did anything wrong.</p>
+  </div>
+</footer>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timeline | Follow the stolen money</title>
+<meta name="description" content="When the stolen money moved.">
+<link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Follow the stolen money</a>
+    <nav aria-label="Main">
+      <a href="flow.html">Money flow</a>
+      <a href="trace.html">Trace a wallet</a>
+      <a href="timeline.html" aria-current="page">Timeline</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="patterns.html">Patterns</a>
+      <a href="data.html">About the data</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Timeline</h1>
+      <p>Speed matters in laundering: money that has already moved on can no longer be frozen. These charts show when the money left and which way it went each day.</p>
+    </div>
+    <img src="img/timeline.svg" alt="" width="320" height="180">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel">
+    <h2>How fast it left the FBI wallets</h2>
+    <p>Total US dollars sent since 21 February 2025. A steep line means a busy day.</p>
+    <div class="chart" id="outflow"></div>
+  </section>
+  <section class="panel">
+    <h2>End points per day</h2>
+    <p>US dollars received each day. Click a name in the legend to hide or show it.</p>
+    <div class="chart" id="daily"></div>
+  </section>
+  <section class="panel">
+    <h2>Active hours</h2>
+    <p>Number of payments per weekday and hour. The scale below the chart shows which color means more.</p>
+    <div class="chart" id="activity"></div>
+  </section>
+  <section class="reading">
+    <h2>How to read this</h2>
+    <ul>
+      <li>Times are in <strong>UTC</strong>. Add 9 hours for Pyongyang and 1 hour for Brussels in winter.</li>
+      <li>Active hours can hint at a working day, but many payments are sent by scripts that never sleep.</li>
+    </ul>
+  </section>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+       being on the trail does not prove that its owner did anything wrong.</p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+  integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

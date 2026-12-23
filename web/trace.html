@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace a wallet | Follow the stolen money</title>
+<meta name="description" content="Find the route from an FBI wallet to any address.">
+<link rel="icon" href="img/trace.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">Follow the stolen money</a>
+    <nav aria-label="Main">
+      <a href="flow.html">Money flow</a>
+      <a href="trace.html" aria-current="page">Trace a wallet</a>
+      <a href="timeline.html">Timeline</a>
+      <a href="bitcoin.html">Bitcoin</a>
+      <a href="patterns.html">Patterns</a>
+      <a href="data.html">About the data</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro">
+    <div>
+      <h1>Trace a wallet</h1>
+      <p>Enter an Ethereum address to see how it connects to the stolen money. The site looks for the shortest route from any of the 51 FBI wallets.</p>
+    </div>
+    <img src="img/trace.svg" alt="" width="320" height="180">
+  </div>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel">
+    <h2>Route from an FBI wallet</h2>
+    <form id="trace-form">
+      <label>Ethereum address <input name="address" placeholder="0x…" pattern="0x[0-9a-fA-F]{40}" title="0x followed by 40 letters and digits" size="46" autocomplete="off" spellcheck="false"></label>
+      <button>Trace</button>
+    </form>
+    <p>Leave the field empty to see the route to the largest end point.</p>
+    <div id="trail" aria-live="polite"></div>
+  </section>
+  <section class="panel">
+    <h2>Payments around this wallet</h2>
+    <p id="graph-note"></p>
+    <form id="graph-form">
+      <label>Hops to show <select name="depth"><option>1<option selected>2<option>3<option>4</select></label>
+    </form>
+    <div class="chart tall" id="graph"></div>
+  </section>
+  <section class="reading">
+    <h2>How to read this</h2>
+    <ul>
+      <li>A route shows that wallets are <strong>connected</strong>. It does not prove that the same coins moved along the whole route.</li>
+      <li>In the network, arrows point to the receiver and thicker lines mean more money. Click a wallet to continue from there, drag to move, scroll to zoom.</li>
+      <li>Only the largest payments are drawn, at most 60 per hop.</li>
+    </ul>
+  </section>
+</main>
+<footer class="bottom">
+  <div class="wrap">
+    <p>Student project for Data Engineering at Thomas More. All data is public blockchain data. A wallet is not a person:
+       being on the trail does not prove that its owner did anything wrong.</p>
+  </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"
+  integrity="sha384-Mx5lkUEQPM1pOJCwFtUICyX45KNojXbkWdYhkKUKsbv391mavbfoAmONbzkgYPzR" crossorigin="anonymous"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
