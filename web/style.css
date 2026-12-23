@@ -23,6 +23,14 @@ section > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
 .tall { height: 520px; }
 form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; font-size: 14px; }
 input, select, button { font: inherit; padding: 6px 8px; max-width: 100%; }
+h3 { margin: 24px 0 0; font-size: 16px; }
+h3 + p { margin: 0 0 8px; color: var(--muted); font-size: 14px; }
+.empty { color: var(--muted); }
+.route { margin: 16px 0 0; padding: 0; list-style: none; }
+.route li { overflow-wrap: anywhere; }
+.route .step { margin: 4px 0 4px 6px; padding: 8px 16px; border-left: 2px solid var(--line); color: var(--muted); font-size: 14px; }
+a { color: inherit; text-underline-offset: 3px; }
+td button { padding: 0 8px; font-size: 13px; }
 details { margin-top: 12px; font-size: 14px; }
 summary { cursor: pointer; color: var(--muted); }
 .table { max-height: 300px; overflow: auto; }

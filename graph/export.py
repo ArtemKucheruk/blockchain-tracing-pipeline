@@ -28,6 +28,16 @@ QUERIES = {
         MATCH (a:Address)-[t:SENT]->(c:Address) WHERE NOT c.is_contract
         WITH c, count(DISTINCT a) AS senders, sum(t.amount_usd) AS usd WHERE senders >= 5
         RETURN c.address AS address, c.hop AS hop, senders, usd ORDER BY senders DESC LIMIT 50""",
+    # Peel chain step: a wallet passes on almost the same amount within a day.
+    "peel_chains": """
+        MATCH (a:Address)-[r1:SENT]->(b:Address)-[r2:SENT]->(c:Address)
+        WHERE a <> c AND NOT b.is_contract AND r1.asset = r2.asset AND r1.amount_usd >= 10000
+          AND r2.ts > r1.ts AND r2.ts <= r1.ts + duration('P1D')
+          AND r2.amount <= r1.amount AND r2.amount >= 0.98 * r1.amount
+        RETURN a.address AS sender, b.address AS address, c.address AS receiver, r1.asset AS asset,
+               r1.amount AS amount_in, r2.amount AS amount_out, r1.amount_usd AS usd,
+               duration.inSeconds(r1.ts, r2.ts).seconds / 60 AS minutes
+        ORDER BY usd DESC LIMIT 50""",
     "trails": """
         MATCH (seed:Address {is_seed: true}), (r:Address)-[:OPERATED_BY]->(s:Service)
         MATCH p = shortestPath((seed)-[:SENT*..8]->(r))

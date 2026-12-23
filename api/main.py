@@ -8,6 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from graph import common
 
+ADDRESS = Query(None, pattern="^0x[0-9a-fA-F]{40}$")
+
 app = FastAPI(title="Bybit trace API")
 app.add_middleware(CORSMiddleware, allow_origins=[os.environ.get("WEB_ORIGIN", "http://localhost:8080")],
                    allow_methods=["GET"])
@@ -101,8 +103,63 @@ def quality():
     return common.latest_json("clean/_quality/")
 
 
+@app.get("/api/patterns")
+def patterns():
+    return {name: common.latest_json(f"graph-export/{name}/") for name in ("consolidation", "peel_chains", "pagerank")}
+
+
+@app.get("/api/trail")
+def trail(address: str | None = ADDRESS):
+    """Shortest route from any FBI wallet to one address. Without an address: the largest end point."""
+    if address is None:
+        t, _ = tables()
+        received = t[t["is_exit"]].groupby("to_addr")["amount_usd"].sum()
+        if received.empty:
+            raise HTTPException(404, "no end points found")
+        address = received.idxmax()
+    address = address.lower()
+    with neo4j().session() as session:
+        target = session.run("""
+            MATCH (a:Address {address: $address}) OPTIONAL MATCH (a)-[:OPERATED_BY]->(s:Service)
+            RETURN a.is_seed AS is_seed, s.name AS service""", address=address).single()
+        if target is None:
+            raise HTTPException(404, "address is not in the graph")
+        if target["is_seed"]:
+            return {"address": address, "service": None, "is_seed": True, "steps": []}
+        path = session.run("""
+            MATCH (seed:Address {is_seed: true}), (a:Address {address: $address})
+            MATCH p = shortestPath((seed)-[:SENT*..8]->(a))
+            RETURN [n IN nodes(p) | n.address] AS trail ORDER BY length(p) LIMIT 1""", address=address).single()
+        if path is None:
+            raise HTTPException(404, "no route from an FBI wallet to this address")
+        pairs = [{"n": n, "source": s, "target": t} for n, (s, t) in enumerate(zip(path["trail"], path["trail"][1:]))]
+        steps = session.run("""
+            UNWIND $pairs AS pair
+            MATCH (:Address {address: pair.source})-[t:SENT]->(:Address {address: pair.target})
+            RETURN pair.n AS n, pair.source AS source, pair.target AS target, count(t) AS transfers,
+                   sum(t.amount_usd) AS usd, toString(date(min(t.ts))) AS first, toString(date(max(t.ts))) AS last
+            ORDER BY n""", pairs=pairs).data()
+    return {"address": address, "service": target["service"], "is_seed": False, "steps": steps}
+
+
+@app.get("/api/bitcoin")
+def bitcoin():
+    """Bitcoin addresses that received the most through THORChain, and their largest payments afterwards."""
+    with neo4j().session() as session:
+        return session.run("""
+            MATCH (:Address)-[t:BRIDGED_TO]->(b:BtcAddress)
+            WITH b, sum(t.amount_eth) AS eth, count(t) AS swaps, toString(date(min(t.ts))) AS first
+            ORDER BY eth DESC LIMIT 15
+            CALL (b) {
+                MATCH (b)-[p:SENT_BTC]->(n:BtcAddress)
+                WITH n, sum(p.amount) AS btc ORDER BY btc DESC LIMIT 5
+                RETURN collect({address: n.address, btc: btc}) AS next
+            }
+            RETURN b.address AS address, eth, swaps, first, next ORDER BY eth DESC""").data()
+
+
 @app.get("/api/graph")
-def graph(address: str | None = Query(None, pattern="^0x[0-9a-fA-F]{40}$"), depth: int = Query(2, ge=1, le=4)):
+def graph(address: str | None = ADDRESS, depth: int = Query(2, ge=1, le=4)):
     """Largest outgoing flows around one wallet. Without an address: the FBI wallet that sent the most."""
     if address is None:
         top = seed_outflow().groupby("from_addr")["amount_usd"].sum()

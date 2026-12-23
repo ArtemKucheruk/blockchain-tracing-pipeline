@@ -26,6 +26,26 @@ function showError(error) {
   box.textContent = `Could not load data from the API (${error.message}). Is the EC2 instance running?`;
 }
 
+/* Wallet addresses link to a public block explorer. */
+function linkOrText(value) {
+  const text = String(value);
+  const explorer = /^0x[0-9a-f]{40}$/i.test(text) ? "https://etherscan.io/address/"
+    : /^(bc1[a-z0-9]{20,87}|[13][A-Za-z0-9]{25,34})$/.test(text) ? "https://mempool.space/address/" : null;
+  if (!explorer) return document.createTextNode(text);
+  return Object.assign(document.createElement("a"), { href: explorer + text, target: "_blank", rel: "noopener", textContent: text });
+}
+
+/* Cells are text, numbers or ready-made elements such as a button. */
+function makeTable(headers, rows) {
+  const table = document.createElement("table");
+  [headers, ...rows].forEach((cells, i) => {
+    const row = table.insertRow();
+    cells.forEach(c => row.appendChild(document.createElement(i ? "td" : "th")).append(c instanceof Node ? c : linkOrText(c)));
+  });
+  return table;
+}
+const note = text => Object.assign(document.createElement("p"), { className: "empty", textContent: text });
+
 /* Draw a chart and the same data as a table below it. */
 const charts = {};
 function draw(id, build, headers, rows) {
@@ -36,14 +56,9 @@ function draw(id, build, headers, rows) {
 
   element.parentNode.querySelector("details")?.remove();
   const details = document.createElement("details");
-  const table = document.createElement("table");
   details.append(Object.assign(document.createElement("summary"), { textContent: "Show as table" }));
   const box = details.appendChild(Object.assign(document.createElement("div"), { className: "table" }));
-  box.append(table);
-  [headers, ...rows].forEach((cells, i) => {
-    const row = table.insertRow();
-    cells.forEach(c => row.appendChild(document.createElement(i ? "td" : "th")).textContent = c);
-  });
+  box.append(makeTable(headers, rows));
   element.after(details);
   return chart;
 }
@@ -170,6 +185,74 @@ document.getElementById("graph-form").addEventListener("submit", event => {
   drawGraph(event.target.elements.address.value.trim(), event.target.elements.depth.value).catch(showError);
 });
 
+async function drawTrail(address) {
+  const box = document.getElementById("trail");
+  let data;
+  try {
+    data = await get("/api/trail" + (address ? `?address=${address}` : ""));
+  } catch (error) {
+    if (!error.message.endsWith(" 404")) throw error;
+    return box.replaceChildren(note("No route from an FBI wallet to this address in the data."));
+  }
+  document.getElementById("trail-form").elements.address.value = data.address;
+  if (data.is_seed) return box.replaceChildren(note("This is one of the 51 FBI wallets, so the route starts here."));
+  const list = Object.assign(document.createElement("ol"), { className: "route" });
+  const add = (className, ...content) => {
+    const item = Object.assign(document.createElement("li"), { className });
+    item.append(...content);
+    list.append(item);
+  };
+  add("", linkOrText(data.steps[0].source), " (FBI wallet)");
+  data.steps.forEach((s, i) => {
+    const days = s.first === s.last ? `on ${s.first}` : `from ${s.first} to ${s.last}`;
+    add("step", `${usd(s.usd)} in ${count(s.transfers)} transfer${s.transfers === 1 ? "" : "s"}, ${days}`);
+    add("", linkOrText(s.target), i === data.steps.length - 1 && data.service ? ` (${data.service})` : "");
+  });
+  box.replaceChildren(list);
+}
+document.getElementById("trail-form").addEventListener("submit", event => {
+  event.preventDefault();
+  drawTrail(event.target.elements.address.value.trim()).catch(showError);
+});
+
+function drawBitcoin(rows) {
+  const showNext = r => document.getElementById("bitcoin-next").replaceChildren(
+    note(`${r.address} received ${count(Math.round(r.eth))} ETH worth of bitcoin in ${r.swaps} swap${r.swaps === 1 ? "" : "s"}, starting ${r.first}.`),
+    r.next.length ? makeTable(["Bitcoin address", "BTC"], r.next.map(n => [n.address, n.btc.toFixed(4)]))
+                  : note("No payments from this address in the data."));
+  if (!rows.length) return document.getElementById("bitcoin-next").replaceChildren(note("No swaps to Bitcoin found."));
+  const chart = draw("bitcoin", c => ({
+    grid: { ...grid, top: 8 }, xAxis: valueAxis(c, count),
+    yAxis: { ...categoryAxis(c, rows.map(r => r.address)), inverse: true, axisLabel: { color: c.muted, formatter: short } },
+    series: [{ name: "ETH swapped", type: "bar", barMaxWidth: 16, color: c.series[0], itemStyle: { borderRadius: [0, 4, 4, 0] },
+      data: rows.map(r => r.eth) }],
+  }), ["Bitcoin address", "ETH swapped", "Swaps", "First swap"], rows.map(r => [r.address, count(Math.round(r.eth)), r.swaps, r.first]));
+  chart.off("click");
+  chart.on("click", p => showNext(rows[p.dataIndex]));
+  showNext(rows[0]);
+}
+
+function traceButton(address) {
+  const button = Object.assign(document.createElement("button"), { type: "button", textContent: "Trace" });
+  button.setAttribute("aria-label", `Trace ${address}`);
+  button.addEventListener("click", () => {
+    drawTrail(address).catch(showError);
+    document.getElementById("trail-form").scrollIntoView({ block: "center" });
+  });
+  return button;
+}
+function drawPatterns(p) {
+  const show = (id, headers, rows) => document.getElementById(id).replaceChildren(
+    rows.length ? makeTable(headers, rows) : note("None found."));
+  show("consolidation", ["Wallet", "Hop", "Senders", "USD received", ""],
+    p.consolidation.map(r => [r.address, r.hop ?? "–", count(r.senders), usd(r.usd), traceButton(r.address)]));
+  show("peel_chains", ["Wallet", "Received", "Sent on", "After", ""],
+    p.peel_chains.map(r => [r.address, `${r.amount_in.toFixed(2)} ${r.asset}`, `${r.amount_out.toFixed(2)} ${r.asset}`,
+      `${count(Math.round(r.minutes))} min`, traceButton(r.address)]));
+  show("pagerank", ["Address", "Kind", "Hop", "Score", ""],
+    p.pagerank.map(r => [r.address, r.is_contract ? "Contract" : "Wallet", r.hop ?? "–", r.score.toFixed(2), traceButton(r.address)]));
+}
+
 /* Each chart loads on its own, so one failing endpoint does not empty the page. */
 get("/api/summary").then(drawSummary).catch(showError);
 get("/api/sankey").then(drawSankey).catch(showError);
@@ -181,3 +264,6 @@ Promise.all([get("/api/exits"), get("/api/exits/daily")]).then(([exits, daily]) 
   drawDaily(daily, exits);
 }).catch(showError);
 drawGraph("", 2).catch(showError);
+drawTrail("").catch(showError);
+get("/api/bitcoin").then(drawBitcoin).catch(showError);
+get("/api/patterns").then(drawPatterns).catch(showError);

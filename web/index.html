@@ -30,6 +30,15 @@
     </form>
     <div class="chart tall" id="graph"></div>
   </section>
+  <section class="wide">
+    <h2>Trace a wallet</h2>
+    <p>Shortest route from an FBI wallet to any address in the data. It shows a connection, not that the same coins moved along it.</p>
+    <form id="trail-form">
+      <label>Wallet <input name="address" placeholder="0x… (empty: largest end point)" pattern="0x[0-9a-fA-F]{40}" size="46"></label>
+      <button>Trace</button>
+    </form>
+    <div id="trail" aria-live="polite"></div>
+  </section>
   <section>
     <h2>How fast it left</h2>
     <p>Cumulative US dollars sent out of the FBI wallets.</p>
@@ -44,6 +53,29 @@
     <h2>End points per day</h2>
     <p>US dollars received per day.</p>
     <div class="chart" id="daily"></div>
+  </section>
+  <section>
+    <h2>Continued on Bitcoin</h2>
+    <p>ETH swapped through THORChain, per receiving Bitcoin address (largest 15). Click a bar to see what happened next.</p>
+    <div class="chart" id="bitcoin"></div>
+  </section>
+  <section>
+    <h2>Where the bitcoin went next</h2>
+    <p>Largest payments made by the chosen Bitcoin address.</p>
+    <div id="bitcoin-next" aria-live="polite"></div>
+  </section>
+  <section class="wide">
+    <h2>Suspicious patterns</h2>
+    <p>Found with graph queries in Neo4j. A pattern is a reason to look closer, not proof.</p>
+    <h3>Collecting wallets</h3>
+    <p>Many different senders, one receiver.</p>
+    <div class="table" id="consolidation"></div>
+    <h3>Pass-through wallets</h3>
+    <p>Sent on at least 98% of a payment within a day, one step of a so-called peel chain.</p>
+    <div class="table" id="peel_chains"></div>
+    <h3>Most central wallets</h3>
+    <p>Highest PageRank score: money from many important wallets arrives here.</p>
+    <div class="table" id="pagerank"></div>
   </section>
   <section>
     <h2>When they worked</h2>
