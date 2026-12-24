@@ -1,4 +1,4 @@
-# Bybit trace
+# Blockchain tracing pipeline
 
 Data Engineering project, Thomas More, 2026–2027. This README lists the AWS services used and how to deploy them.
 
@@ -38,15 +38,19 @@ Needs the AWS CLI, with the Learner Lab credentials in `~/.aws/credentials`.
    ```
 
    These are for zsh. In bash, use `read -rsp "Etherscan key: " V`.
-3. Deploy. Run it again after a code change or when your IP address changes:
+3. Choose an ending for the S3 bucket names, which must be unique worldwide. Only once:
+
+   ```bash
+   echo 'SUFFIX=your-own-ending' > .env
+   ```
+4. Deploy. Run it again after a code change or when your IP address changes:
 
    ```bash
    infra/deploy.sh
    ```
 
-   S3 bucket names are unique worldwide. Use `SUFFIX=something infra/deploy.sh` for your own.
-4. Start `bybit-trace-pipeline` in the Step Functions console.
-5. To add the daily schedule: `DAILY_SCHEDULE=yes infra/deploy.sh`.
+5. Start `bybit-trace-pipeline` in the Step Functions console.
+6. To add the daily schedule: `DAILY_SCHEDULE=yes infra/deploy.sh`.
 
 ## Tests
 

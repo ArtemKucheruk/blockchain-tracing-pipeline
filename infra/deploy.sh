@@ -6,7 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=""
 
-SUFFIX=${SUFFIX:}
+[ ! -f .env ] || source .env
+: "${SUFFIX:?Set SUFFIX in .env, see README.md, step 3}"
 BUCKET=bybit-trace-$SUFFIX
 WEB_BUCKET=bybit-trace-web-$SUFFIX
 STACK=bybit-trace
