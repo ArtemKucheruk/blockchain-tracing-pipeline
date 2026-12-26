@@ -90,7 +90,7 @@ function countUp(element, value, format) {
 }
 
 function drawSummary(s) {
-  const items = [["Left the FBI wallets", s.seed_outflow_usd, usd], ["Reached an end point", s.exit_usd, usd],
+  const items = [["Sent by the FBI wallets", s.seed_outflow_usd, usd], ["Sent to end points", s.exit_usd, usd],
     ["Wallets followed", s.wallets_followed, count], ["Hops", s.max_hop, count], ["Bitcoin addresses found", s.btc_addresses, count]];
   const list = document.getElementById("summary");
   list.classList.remove("loading");
@@ -107,7 +107,7 @@ function drawSankey(data) {
   draw("sankey", c => ({
     tooltip: { trigger: "item", valueFormatter: usd, backgroundColor: c.surface, borderColor: c.line, textStyle: { color: c.ink } },
     series: [{ type: "sankey", left: 8, right: 130, top: 8, bottom: 8, nodeWidth: 12, nodeGap: 14,
-      data: data.nodes.map(n => ({ ...n, itemStyle: { color: /^(FBI|Hop)/.test(n.name) ? c.series[0] : c.series[1] } })),
+      data: data.nodes.map(n => ({ ...n, itemStyle: { color: /^(FBI|Hop)/.test(n.name) ? c.series[0] : n.name === "Not followed" ? c.muted : c.series[1] } })),
       links: data.links, label: { color: c.ink }, lineStyle: { color: "source", opacity: 0.25 } }],
   }), ["From", "To", "USD"], data.links.map(l => [l.source, l.target, usd(l.value)]));
 }

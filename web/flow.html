@@ -51,7 +51,7 @@
   <section class="card reveal h-100">
     <div class="card-body">
       <h2 class="h3">Share per end point</h2>
-      <p class="text-secondary">US dollars received, as a share of everything that reached an end point.</p>
+      <p class="text-secondary">US dollars received, as a share of all payments to end points. Not all of this money stayed there: see “What are other contracts?” below.</p>
       <div class="chart loading" id="share"></div>
     </div>
   </section>
@@ -60,7 +60,7 @@
   <div class="accordion" id="help">
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help0" aria-expanded="true" aria-controls="help0">What is a hop?</button></h3>
-      <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">Hop 1 is every wallet that received money directly from an FBI wallet. Hop 2 received it from hop 1, and so on.</div></div>
+      <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">Hop 1 is the wallets that received the larger payments directly from an FBI wallet. Hop 2 received them from hop 1, and so on.</div></div>
     </div>
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1" aria-expanded="false" aria-controls="help1">Why does the trail stop at an end point?</button></h3>
@@ -68,11 +68,15 @@
     </div>
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help2" aria-expanded="false" aria-controls="help2">What are other contracts?</button></h3>
-      <div id="help2" class="accordion-collapse collapse"><div class="accordion-body">Programs on the blockchain that this site has no name for, such as trading apps.</div></div>
+      <div id="help2" class="accordion-collapse collapse"><div class="accordion-body">Programs on the blockchain that this site has no name for, such as trading apps. On 21 February 2025 the FBI wallets sent about $355 million in staked ether to such contracts. Almost the same value came back that day, mostly as ether, and was sent on later. So that part did not leave here, and it counts twice in the totals.</div></div>
     </div>
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3" aria-expanded="false" aria-controls="help3">Can I add the bands together?</button></h3>
       <div id="help3" class="accordion-collapse collapse"><div class="accordion-body">No. The same dollar can pass several hops. Money that went back to an earlier hop is left out.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help4" aria-expanded="false" aria-controls="help4">What does “Not followed” mean?</button></h3>
+      <div id="help4" class="accordion-collapse collapse"><div class="accordion-body">Money that went to wallets this site did not trace further, in grey. The payment was too small, the wallet was past the last hop, or it was not one of the 50 largest receivers.</div></div>
     </div>
   </div>
     </div>
