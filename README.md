@@ -49,6 +49,8 @@ Needs the AWS CLI, with the Learner Lab credentials in `~/.aws/credentials`.
    infra/deploy.sh
    ```
 
+   To limit the crawl: `MAX_HOP=1 MIN_ETH=1 infra/deploy.sh`. Without them, every deploy sets the defaults: 6 hops, transfers of at least 1 ETH.
+
 5. Start `bybit-trace-pipeline` in the Step Functions console.
 6. To add the daily schedule: `DAILY_SCHEDULE=yes infra/deploy.sh`.
 

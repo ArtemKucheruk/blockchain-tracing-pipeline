@@ -1,6 +1,7 @@
 #!/bin/bash
 # Deploy everything to the Learner Lab. Safe to run again after every change or when your IP changes.
 #   infra/deploy.sh                      deploy
+#   MAX_HOP=1 MIN_ETH=1 infra/deploy.sh  set the crawl limits (default: 6 hops, 1 ETH)
 #   DAILY_SCHEDULE=yes infra/deploy.sh   also create the daily schedule
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -38,8 +39,10 @@ AMI=$(aws cloudformation describe-stacks --stack-name "$STACK" \
 find crawler public_fetch cleaner -name __pycache__ -prune -exec rm -rf {} +
 aws cloudformation package --template-file infra/template.yaml --s3-bucket "$BUCKET" --s3-prefix deploy \
   --output-template-file "$BUILD/packaged.yaml" >/dev/null
+# Always send the crawl limits: CloudFormation keeps the previous value of a parameter that is left out.
 aws cloudformation deploy --template-file "$BUILD/packaged.yaml" --stack-name "$STACK" --no-fail-on-empty-changeset \
   --parameter-overrides DataBucket="$BUCKET" WebBucket="$WEB_BUCKET" AmiId="$AMI" \
+    MaxHop="${MAX_HOP:-6}" MinEth="${MIN_ETH:-1}" \
     MyIp="$(curl -4 -fsS https://checkip.amazonaws.com)/32" ${DAILY_SCHEDULE:+DailySchedule="$DAILY_SCHEDULE"}
 
 output() {

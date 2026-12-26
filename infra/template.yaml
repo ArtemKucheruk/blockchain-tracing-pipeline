@@ -9,6 +9,8 @@ Parameters:
   PandasLayerArn:
     Type: String
     Default: arn:aws:lambda:us-east-1:336392948345:layer:AWSSDKPandas-Python312:33
+  MaxHop: {Type: Number, Default: 6, MinValue: 0, Description: Last hop the crawler follows (whole number)}
+  MinEth: {Type: Number, Default: 1, MinValue: 0, Description: Smallest transfer in ETH that the crawler follows}
   DailySchedule: {Type: String, Default: "no", AllowedValues: ["yes", "no"]}
 
 Conditions:
@@ -25,7 +27,7 @@ Resources:
       Role: !Sub arn:aws:iam::${AWS::AccountId}:role/LabRole
       Timeout: 900
       MemorySize: 512
-      Environment: {Variables: {BUCKET: !Ref DataBucket}}
+      Environment: {Variables: {BUCKET: !Ref DataBucket, MAX_HOP: !Ref MaxHop, MIN_ETH: !Ref MinEth}}
 
   PublicFetch:
     Type: AWS::Lambda::Function
