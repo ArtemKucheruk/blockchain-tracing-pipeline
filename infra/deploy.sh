@@ -55,8 +55,9 @@ aws s3 sync web/ "s3://$WEB_BUCKET/" --exclude config.js
 aws s3 cp "$BUILD/config.js" "s3://$WEB_BUCKET/config.js"
 
 # A new instance installs itself at first boot; a running one gets the new code here.
+# Wait for the first boot: both install Docker, and at the same time one of them fails.
 aws ssm send-command --document-name AWS-RunShellScript --instance-ids "$(output InstanceId)" \
-  --parameters "commands=[\"cd /opt/bybit-trace && aws s3 cp s3://$BUCKET/deploy/app.tar.gz . && tar xzf app.tar.gz && bash infra/host.sh\"]" \
+  --parameters "commands=[\"cloud-init status --wait; cd /opt/bybit-trace && aws s3 cp s3://$BUCKET/deploy/app.tar.gz . && tar xzf app.tar.gz && bash infra/host.sh\"]" \
   >/dev/null 2>&1 || echo "Instance not reachable yet. If it is new, it installs itself; if it was stopped, start it and deploy again."
 
 aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].Outputs[].[OutputKey,OutputValue]" --output table
