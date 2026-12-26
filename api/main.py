@@ -108,15 +108,21 @@ def patterns():
     return {name: common.latest_json(f"graph-export/{name}/") for name in ("consolidation", "peel_chains", "pagerank")}
 
 
+def largest_end_point(t, addresses):
+    """The end point that received the most. One with a known name goes first: an unnamed contract is often a swap."""
+    received = t[t["is_exit"]].groupby("to_addr")["amount_usd"].sum()
+    named = received[received.index.isin(addresses.loc[addresses["service"].notna(), "address"])]
+    best = received if named.empty else named
+    return None if best.empty else best.idxmax()
+
+
 @app.get("/api/trail")
 def trail(address: str | None = ADDRESS):
-    """Shortest route from any FBI wallet to one address. Without an address: the largest end point."""
+    """Shortest route from any FBI wallet to one address. Without an address: the largest named end point."""
     if address is None:
-        t, _ = tables()
-        received = t[t["is_exit"]].groupby("to_addr")["amount_usd"].sum()
-        if received.empty:
+        address = largest_end_point(*tables())
+        if address is None:
             raise HTTPException(404, "no end points found")
-        address = received.idxmax()
     address = address.lower()
     with neo4j().session() as session:
         target = session.run("""
