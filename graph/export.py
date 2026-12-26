@@ -1,4 +1,4 @@
-"""Write graph results from Neo4j to graph-export/{date}/ in S3. Run: python -m graph.export"""
+"""Write graph results from Neo4j to graph-export/{result}/{date}.json in S3. Run: python -m graph.export"""
 import json
 from datetime import datetime, timezone
 
