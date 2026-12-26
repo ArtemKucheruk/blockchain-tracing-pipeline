@@ -47,6 +47,7 @@ def test_clean(lake):
     removed = ("C1_no_value_moved", "C4_duplicates", "C5_failed", "C6_scam_token", "C6_zero_value_spam", "C7_absurd_amount")
     assert stats["rows_raw"] == stats["rows_clean"] + sum(stats[k] for k in removed)
     assert {k: stats[k] for k in removed} == dict(zip(removed, (1, 5, 1, 1, 1, 1)))
+    assert set(c.COUNTS) <= set(stats) and stats["C10_no_price"] == 0
     assert stats["C12_filled_hours"] == 1 and stats["C12_duplicate_candles"] == 1
 
     a = table("addresses").set_index("address")

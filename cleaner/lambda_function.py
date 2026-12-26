@@ -34,6 +34,12 @@ TOKENS = {
     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": ("USDC", "USD"),
     "0x6b175474e89094c44da98b954eedeac495271d0f": ("DAI", "USD"),
 }
+COUNTS = """
+    C1_no_value_moved C3_seeds_bad_checksum C3_seeds_checked C4_duplicates C5_failed
+    C6_lookalike_addresses C6_scam_token C6_zero_value_spam C7_absurd_amount C8_dust_flagged
+    C9_memos_decoded C10_no_price C10_valued C11_timestamps C12_duplicate_candles C12_filled_hours
+    C12_long_gap_hours
+""".split()
 KINDS = {"txlist": "native", "txlistinternal": "internal", "tokentx": "token"}
 
 s3 = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=16))
@@ -203,9 +209,22 @@ def clean_history(action, rows, seen, stats):
         yield transfer, exit_
 
 
-def load_transfers(stats):
+def load_frontier():
+    """Every wallet the current crawl followed -> its hop."""
+    hops = {}
+    for n in range(100):
+        keys = list_keys(f"pipeline/frontier/hop-{n}.json")
+        level = json.loads(read(keys[0])) if keys else []
+        if not level:  # the crawl always ends with an empty list
+            break
+        hops.update({i["address"]: n for i in level})
+    return hops
+
+
+def load_transfers(crawled, stats):
     pages = defaultdict(list)
-    keys = [k for a in KINDS for k in list_keys(f"secured-api/etherscan/{a}/")]
+    # Earlier runs with other limits may have stored more wallets: use only those of the current crawl.
+    keys = [k for a in KINDS for k in list_keys(f"secured-api/etherscan/{a}/") if k.split("/")[3] in crawled]
     files = defaultdict(list)
     for key in keys:
         _, _, action, address, name = key.split("/")
@@ -254,14 +273,7 @@ def load_prices(stats):
 
 # --- Addresses ---
 
-def load_addresses(transfers, exits, stats):
-    hops = {}
-    for n in range(100):
-        keys = list_keys(f"pipeline/frontier/hop-{n}.json")
-        level = json.loads(read(keys[0])) if keys else []
-        if not level:  # the crawl always ends with an empty list
-            break
-        hops.update({i["address"]: n for i in level})
+def load_addresses(hops, transfers, exits, stats):
     crawled = set(hops)
     for key, node in read_jsons(list_keys("pipeline/nodes/")):
         if node["address"] in crawled:
@@ -294,16 +306,17 @@ def load_addresses(transfers, exits, stats):
 
 
 def lambda_handler(event, context):
-    stats = Counter()
+    stats = Counter(dict.fromkeys(COUNTS, 0))  # a rule that finds nothing is reported as 0
     seeds = read("seeds/fbi_psa_250226_eth_addresses.txt").decode().split()
     stats["C3_seeds_checked"] = len(seeds)
     stats["C3_seeds_bad_checksum"] = sum(not checksum_ok(s) for s in seeds)
 
-    transfers, exits = load_transfers(stats)
+    hops = load_frontier()
+    transfers, exits = load_transfers(set(hops), stats)
     if transfers.empty:
         raise ValueError("no transfers found: did the crawl run?")
     prices = load_prices(stats)
-    addresses = load_addresses(transfers, exits, stats)
+    addresses = load_addresses(hops, transfers, exits, stats)
     crawled = set(addresses.loc[addresses["crawled"], "address"])
     exits = exits[exits["from_addr"].isin(crawled)].copy()
 

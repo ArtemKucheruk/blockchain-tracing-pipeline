@@ -64,6 +64,7 @@ def lake(monkeypatch):
         raw("txlist", S, [a, row("0xf", S, STRANGER, ETH, isError="1"), row("0x0", S, STETH, 0), late])
         raw("txlist", S, [late, row("0x1", S, LOOKALIKE, 10**12, block=BLOCK + 9)], start=BLOCK + 9)
         raw("txlist", HOP1, [a, late, bridge, to_exch])
+        raw("txlist", STRANGER, [row("0x9", STRANGER, EXCH, ETH)])  # left over from another run: not used
         twice = token("0x2", S, HOP1, 7 * ETH, STETH)  # two identical transfers in one transaction
         raw("tokentx", S, [twice, twice, token("0x3", S, LOOKALIKE, 0, USDT, 6), token("0x4", STRANGER, S, 5, "0xbad"),
                            token("0x5", STRANGER, S, 10**60, "0xbad", 0)])

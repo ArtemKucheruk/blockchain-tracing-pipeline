@@ -53,7 +53,8 @@ def test_two_hops_and_rerun_without_api_calls(aws, etherscan):
     etherscan.code = {ROUTER: "0x6080", C: "0xef0100" + "1" * 40}
     etherscan.rows = {
         ("txlist", A): [tx(A, B, 5), tx(A, ROUTER, 9), tx(A, D, 0.5), tx(A, D, 7, isError="1"), tx(D, A, 8)],
-        ("tokentx", A): [tx(A, C, 3, contractAddress=next(iter(c.STOLEN_TOKENS))), tx(A, D, 99, contractAddress="0xscam")],
+        ("tokentx", A): [tx(A, C, 3, contractAddress=next(iter(c.STOLEN_TOKENS))), tx(A, D, 99, contractAddress="0xscam"),
+                         tx(A, c.ZERO_ADDRESS, 50, contractAddress=next(iter(c.STOLEN_TOKENS)))],
         ("txlist", B): [tx(B, A, 4), tx(B, D, 2)],
     }
 
@@ -62,7 +63,7 @@ def test_two_hops_and_rerun_without_api_calls(aws, etherscan):
         c.lambda_handler({"address": A, "hop": 0, "parent": None}, None)
         node = json.loads(c.read_text(f"pipeline/nodes/{A}.json"))
         assert node["sinks"] == [ROUTER]
-        assert node["candidates"] == [B, C]  # no dust, failed, incoming or scam-token receivers
+        assert node["candidates"] == [B, C]  # no dust, failed, incoming, scam-token or burn receivers
         assert c.lambda_handler({"mode": "frontier", "hop": 1}, None)["count"] == 2
         c.lambda_handler({"address": B, "hop": 1, "parent": A}, None)
         c.lambda_handler({"mode": "frontier", "hop": 2}, None)

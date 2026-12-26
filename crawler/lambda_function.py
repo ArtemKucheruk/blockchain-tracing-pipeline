@@ -27,6 +27,7 @@ CALL_INTERVAL = float(os.environ.get("CALL_INTERVAL", "1"))  # seconds between A
 # First block of 2025-02-21 and last block of 2025-04-30 (UTC).
 START_BLOCK = 21890994
 END_BLOCK = 22385293
+ZERO_ADDRESS = "0x" + "0" * 40  # tokens are burned to it and created from it; it is nobody's wallet
 PAGE_SIZE = 1000  # Etherscan free tier maximum since 1 July 2026
 
 # Staked-ETH tokens stolen from Bybit. All have 18 decimals, like ETH.
@@ -138,7 +139,7 @@ def select_receivers(address, txs, internal, tokens):
     stolen = [t for t in tokens if t["contractAddress"].lower() in STOLEN_TOKENS]
     for t in eth + stolen:
         to = t["to"].lower()
-        if t["from"].lower() == address and to and to != address and int(t["value"]) >= MIN_WEI:
+        if t["from"].lower() == address and to not in ("", address, ZERO_ADDRESS) and int(t["value"]) >= MIN_WEI:
             total[to] += int(t["value"])
     return sorted(total, key=total.get, reverse=True)[:MAX_FANOUT]
 
