@@ -16,7 +16,7 @@ Region: `us-east-1`. Everything runs in the AWS Academy Learner Lab.
 | **EventBridge Scheduler** | starts the state machine once a day | optional, off by default, 09:00 Brussels time | `infra/template.yaml` |
 | **EC2** | runs Neo4j and the API in Docker | `t3.medium`, Amazon Linux 2023, 20 GB encrypted gp3, IMDSv2 only | `infra/template.yaml`, `infra/host.sh` |
 | **Elastic IP** | same address after every lab restart | attached to the EC2 instance | `infra/template.yaml` |
-| **Security group** | firewall of the EC2 instance | ports 22, 7474, 7687 and 8000, from one IP address (/32) | `infra/template.yaml` |
+| **Security group** | firewall of the EC2 instance | ports 22, 7474, 7687 and 8000, from one IP address (/32); port 443 is open, see below | `infra/template.yaml` |
 | **Systems Manager Parameter Store** | Etherscan API key and Neo4j password | `SecureString` parameters | step 2 below |
 | **Systems Manager Run Command** | runs scripts on the EC2 instance without SSH | `AWS-RunShellScript` | `infra/pipeline.asl.json`, `infra/deploy.sh` |
 | **CloudFormation** | creates and updates the resources above | stack `bybit-trace` | `infra/template.yaml` |
@@ -50,6 +50,8 @@ Needs the AWS CLI, with the Learner Lab credentials in `~/.aws/credentials`.
    ```
 
    To limit the crawl: `MAX_HOP=1 MIN_ETH=1 infra/deploy.sh`. Without them, every deploy sets the defaults: 6 hops, transfers of at least 1 ETH.
+
+   The last line shows the https address of the website. For https, [Caddy](https://caddyserver.com) runs in front of the API, with a free Let's Encrypt certificate for `<ip-with-dashes>.sslip.io`. Port 443 is open to everyone for the certificate check, but Caddy gives data only to your IP address. If there is no certificate after 5 minutes, the website uses the http address of the API, and only the http website works.
 
 5. Start `bybit-trace-pipeline` in the Step Functions console.
 6. To add the daily schedule: `DAILY_SCHEDULE=yes infra/deploy.sh`.

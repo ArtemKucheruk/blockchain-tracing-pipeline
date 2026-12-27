@@ -1,0 +1,16 @@
+# HTTPS in front of the API. API_HOST and MY_IP come from infra/deploy.sh through host.sh.
+{
+	auto_https disable_redirects
+}
+
+{$API_HOST} {
+	# Port 80 is closed, so the certificate is checked over port 443 (TLS-ALPN).
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+	@others not remote_ip {$MY_IP}
+	respond @others 403
+	reverse_proxy localhost:8000
+}

@@ -22,3 +22,11 @@ docker build -q -t bybit-api .
 docker rm -f bybit-api >/dev/null 2>&1 || true
 docker run -d --name bybit-api --restart unless-stopped --network host \
   -e NEO4J_PASSWORD -e BUCKET="$BUCKET" -e WEB_ORIGIN="$WEB_ORIGIN" bybit-api
+
+# HTTPS for the API. The first boot does not know its fixed address yet, so only infra/deploy.sh gives API_HOST.
+# The certificate stays in the volume. Last step: if it fails, the API still answers on http.
+if [ -n "${API_HOST:-}" ]; then
+  docker rm -f caddy >/dev/null 2>&1 || true
+  docker run -d --name caddy --restart unless-stopped --network host -v caddy-data:/data \
+    -v /opt/bybit-trace/infra/Caddyfile:/etc/caddy/Caddyfile:ro -e API_HOST -e MY_IP caddy:2
+fi

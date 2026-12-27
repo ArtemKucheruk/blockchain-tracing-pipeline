@@ -11,7 +11,7 @@ from graph import common
 ADDRESS = Query(None, pattern="^0x[0-9a-fA-F]{40}$")
 
 app = FastAPI(title="Bybit trace API")
-app.add_middleware(CORSMiddleware, allow_origins=[os.environ.get("WEB_ORIGIN", "http://localhost:8080")],
+app.add_middleware(CORSMiddleware, allow_origins=os.environ.get("WEB_ORIGIN", "http://localhost:8080").split(","),
                    allow_methods=["GET"])
 
 

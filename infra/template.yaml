@@ -91,6 +91,9 @@ Resources:
         - {IpProtocol: tcp, FromPort: 7474, ToPort: 7474, CidrIp: !Ref MyIp}
         - {IpProtocol: tcp, FromPort: 7687, ToPort: 7687, CidrIp: !Ref MyIp}
         - {IpProtocol: tcp, FromPort: 8000, ToPort: 8000, CidrIp: !Ref MyIp}
+        # Open to everyone for the certificate check. Caddy gives API data only to MyIp (infra/Caddyfile).
+        # Do not edit GroupDescription above: a new text replaces the group.
+        - {IpProtocol: tcp, FromPort: 443, ToPort: 443, CidrIp: 0.0.0.0/0}
 
   GraphHost:
     Type: AWS::EC2::Instance
