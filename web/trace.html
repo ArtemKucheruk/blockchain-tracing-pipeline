@@ -34,7 +34,7 @@
   <div class="row align-items-center gy-4 py-5">
     <div class="col-lg-8 hero-text">
       <h1>Trace a wallet</h1>
-      <p class="lead mt-3 mb-0">Enter an Ethereum address to see how it connects to the stolen money. The site looks for the shortest route from any of the 51 FBI wallets.</p>
+      <p class="lead mt-3 mb-0">Enter an Ethereum address to see how it connects to the stolen money. The site looks for the shortest route from any of the 51 FBI wallets on which the payments are in a possible time order.</p>
     </div>
     <div class="col-lg-4 text-lg-end"><img src="img/trace.svg" alt="" width="290" height="163"></div>
   </div>
@@ -74,6 +74,10 @@
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#help0" aria-expanded="true" aria-controls="help0">Does a route prove that the money is stolen?</button></h3>
       <div id="help0" class="accordion-collapse collapse show"><div class="accordion-body">No. A route shows that wallets are connected. It does not prove that the same coins moved along the whole route.</div></div>
+    </div>
+    <div class="accordion-item">
+      <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help3" aria-expanded="false" aria-controls="help3">Why is there no route?</button></h3>
+      <div id="help3" class="accordion-collapse collapse"><div class="accordion-body">The address may not be in the data, or no payments lead to it from an FBI wallet. It can also be that the dates do not fit: money cannot leave a wallet before it arrives. The amounts of a route also count only payments that fit.</div></div>
     </div>
     <div class="accordion-item">
       <h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#help1" aria-expanded="false" aria-controls="help1">How do I use the network?</button></h3>

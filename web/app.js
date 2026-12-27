@@ -198,7 +198,7 @@ function drawGraph(data) {
 function drawTrail(data) {
   const box = document.getElementById("trail");
   box.classList.remove("loading");
-  if (!data) return box.replaceChildren(note("No route from an FBI wallet to this address in the data. Check the address, or try one from the Patterns page."));
+  if (!data) return box.replaceChildren(note("No possible route from an FBI wallet to this address in the data. The address may be missing, or the dates may not fit. Check the address, or try one from the Patterns page."));
   if (data.is_seed) return box.replaceChildren(note("This is one of the 51 FBI wallets, so the route starts here."));
   const list = Object.assign(document.createElement("ol"), { className: "route" });
   const add = (className, ...content) => {
