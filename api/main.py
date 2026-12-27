@@ -118,7 +118,8 @@ def largest_end_point(t, addresses):
 
 @app.get("/api/trail")
 def trail(address: str | None = ADDRESS):
-    """Shortest route from any FBI wallet to one address. Without an address: the largest named end point."""
+    """Shortest route from any FBI wallet to one address, in a possible time order.
+    Without an address: the largest named end point."""
     if address is None:
         address = largest_end_point(*tables())
         if address is None:
@@ -132,19 +133,15 @@ def trail(address: str | None = ADDRESS):
             raise HTTPException(404, "address is not in the graph")
         if target["is_seed"]:
             return {"address": address, "service": None, "is_seed": True, "steps": []}
-        path = session.run("""
-            MATCH (seed:Address {is_seed: true}), (a:Address {address: $address})
-            MATCH p = shortestPath((seed)-[:SENT*..8]->(a))
-            RETURN [n IN nodes(p) | n.address] AS trail ORDER BY length(p) LIMIT 1""", address=address).single()
-        if path is None:
+        route = common.find_route(session, address)
+        if route is None:
             raise HTTPException(404, "no route from an FBI wallet to this address")
-        pairs = [{"n": n, "source": s, "target": t} for n, (s, t) in enumerate(zip(path["trail"], path["trail"][1:]))]
-        steps = session.run("""
-            UNWIND $pairs AS pair
-            MATCH (:Address {address: pair.source})-[t:SENT]->(:Address {address: pair.target})
-            RETURN pair.n AS n, pair.source AS source, pair.target AS target, count(t) AS transfers,
-                   sum(t.amount_usd) AS usd, toString(date(min(t.ts))) AS first, toString(date(max(t.ts))) AS last
-            ORDER BY n""", pairs=pairs).data()
+        payments = [[(r["ts"], r["usd"]) for r in session.run("""
+            MATCH (:Address {address: $source})-[t:SENT]->(:Address {address: $target})
+            RETURN t.ts AS ts, t.amount_usd AS usd""", source=s, target=t)] for s, t in zip(route, route[1:])]
+    steps = [{"n": n, "source": route[n], "target": route[n + 1], "transfers": len(p), "usd": sum(usd for _, usd in p),
+              "first": p[0][0].iso_format()[:10], "last": p[-1][0].iso_format()[:10]}
+             for n, p in enumerate(common.possible_payments(payments))]
     return {"address": address, "service": target["service"], "is_seed": False, "steps": steps}
 
 

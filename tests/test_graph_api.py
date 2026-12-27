@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cleaner import lambda_function as cleaner
-from tests.conftest import BTC, EXCH, HOP1, ROUTER, S
+from tests.conftest import BTC, EXCH, HOP1, ROUTER, S, STRANGER
 
 pytestmark = pytest.mark.skipif("TEST_NEO4J_URI" not in os.environ, reason="needs a test Neo4j (TEST_NEO4J_URI)")
 
@@ -37,6 +37,18 @@ def test_load_export_and_api(lake, monkeypatch):
             peel = tx.run(export.QUERIES["peel_chains"]).data()
             tx.rollback()
         assert [(p["address"], p["amount_in"], p["amount_out"], p["minutes"]) for p in peel] == [(HOP1, 100.0, 99.0, 30)]
+        # Routes in the wrong time order: first a payment made before the money arrives, then a longer route that works.
+        with session.begin_transaction() as tx:
+            def pay(source, target, ts):
+                tx.run("""MERGE (a:Address {address: $a}) MERGE (b:Address {address: $b})
+                          CREATE (a)-[:SENT {ts: datetime($ts), amount_usd: 1.0}]->(b)""", a=source, b=target, ts=ts).consume()
+            end = "0x" + "8" * 40
+            pay(S, STRANGER, "2025-02-27T00:00:00Z")
+            pay(STRANGER, end, "2025-02-26T00:00:00Z")
+            assert common.find_route(tx, end) is None
+            pay(HOP1, STRANGER, "2025-02-25T00:00:00Z")
+            assert common.find_route(tx, end) == [S, HOP1, STRANGER, end]
+            tx.rollback()
         assert exported["trails"] == 2 and exported["components"] == 1 and exported["pagerank"] == 4
 
     api = TestClient(main.app)
@@ -51,8 +63,9 @@ def test_load_export_and_api(lake, monkeypatch):
     assert len(get("/api/exits/daily")) == 2 and get("/api/quality")["rows_clean"] == 7
     trail = get("/api/trail")  # largest end point: S -> HOP1 -> THORChain router
     assert trail["address"] == ROUTER and trail["service"] == "THORChain"
-    assert [(s["source"], s["target"], s["transfers"]) for s in trail["steps"]] == [(S, HOP1, 4), (HOP1, ROUTER, 1)]
-    assert trail["steps"][0]["first"] == "2025-02-21" and trail["steps"][0]["last"] == "2025-02-22"
+    assert [(s["source"], s["target"], s["transfers"]) for s in trail["steps"]] == [(S, HOP1, 3), (HOP1, ROUTER, 1)]
+    # The fourth payment to HOP1 came a day after HOP1 paid THORChain, so it is not part of this route.
+    assert trail["steps"][0]["first"] == trail["steps"][0]["last"] == "2025-02-21"
     assert get(f"/api/trail?address={S}")["is_seed"]
     assert api.get("/api/trail?address=0x" + "9" * 40).status_code == 404
     assert api.get("/api/trail?address=x").status_code == 422

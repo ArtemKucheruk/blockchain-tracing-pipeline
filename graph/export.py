@@ -38,12 +38,15 @@ QUERIES = {
                r1.amount AS amount_in, r2.amount AS amount_out, r1.amount_usd AS usd,
                duration.inSeconds(r1.ts, r2.ts).seconds / 60 AS minutes
         ORDER BY usd DESC LIMIT 50""",
-    "trails": """
-        MATCH (seed:Address {is_seed: true}), (r:Address)-[:OPERATED_BY]->(s:Service)
-        MATCH p = shortestPath((seed)-[:SENT*..8]->(r))
-        RETURN s.name AS service, seed.address AS seed, length(p) AS hops, [n IN nodes(p) | n.address] AS trail
-        ORDER BY hops LIMIT 200""",
 }
+
+
+def trails(session):
+    """One route to every address of a known service that the money can have reached."""
+    services = session.run("MATCH (a:Address)-[:OPERATED_BY]->(s:Service) RETURN s.name AS service, a.address AS address"
+                           " ORDER BY service, address").data()
+    routes = [(s["service"], common.find_route(session, s["address"])) for s in services]
+    return [{"service": name, "seed": r[0], "hops": len(r) - 1, "trail": r} for name, r in routes if r]
 
 
 def export(session):
@@ -51,8 +54,8 @@ def export(session):
     session.run(PROJECT).consume()
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     counts = {}
-    for name, query in QUERIES.items():
-        rows = session.run(query).data()
+    results = {name: session.run(query).data() for name, query in QUERIES.items()} | {"trails": trails(session)}
+    for name, rows in results.items():
         common.s3.put_object(Bucket=common.BUCKET, Key=f"graph-export/{name}/{day}.json", Body=json.dumps(rows))
         counts[name] = len(rows)
     session.run("CALL gds.graph.drop('money') YIELD graphName RETURN graphName").consume()
